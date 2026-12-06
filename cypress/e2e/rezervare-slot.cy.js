@@ -4,7 +4,7 @@
 // Slotul: primul slot liber de azi care nu a inceput inca; daca azi nu mai
 // exista unul (seara), primul slot liber de maine.
 
-import { API, CONTURI, formatOra, getZiRomania } from '../support/date.js';
+import { API, formatOra, getZiRomania } from '../support/date.js';
 
 const FACILITATE = 'Bazin de inot';
 
@@ -53,7 +53,9 @@ function getSlotDeRezervat(idFacilitate) {
         return { zi: azi, slot: slotAzi };
       }
       return getPrimulSlotLiber(idFacilitate, maine).then((slotMaine) => {
-        expect(slotMaine, `un slot liber pe ${maine}`).to.exist;
+        if (!slotMaine) {
+          throw new Error(`Nu exista niciun slot liber pe ${maine}.`);
+        }
         return { zi: maine, slot: slotMaine };
       });
     })
@@ -95,11 +97,7 @@ describe('TA-01: rezervarea unui slot de catre student', () => {
     const { zi, interval } = slotDeRezervat;
 
     // 1. Autentificarea, din formular.
-    cy.visit('/autentificare');
-    cy.findByLabelText('E-mail').type(CONTURI.student.email);
-    cy.findByLabelText('Parolă').type(CONTURI.student.parola, { log: false });
-    cy.findByRole('button', { name: 'Autentifică-te' }).click();
-    cy.location('pathname').should('eq', '/facilitati');
+    cy.loginStudent();
 
     // 2. Alegerea facilitatii din lista.
     cy.findByRole('link', { name: new RegExp(FACILITATE) }).click();
@@ -126,6 +124,8 @@ describe('TA-01: rezervarea unui slot de catre student', () => {
     });
 
     // 4. Rezervarea apare in „Rezervările mele”, la Viitoare, Confirmată.
+    // Pe ecranul de telefon, meniul principal se deschide din butonul „Meniu”.
+    cy.findByRole('button', { name: 'Meniu' }).click();
     cy.findByRole('navigation', { name: 'Meniu principal' })
       .findByRole('link', { name: 'Rezervările mele' })
       .click();

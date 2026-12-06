@@ -6,7 +6,5 @@ coverage/
 *.log
 .DS_Store
 .claude/settings.local.json
-
-# Rezultatele rularilor Cypress
 cypress/screenshots/
 cypress/videos/

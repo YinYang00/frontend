@@ -51,6 +51,19 @@ npm test              # Vitest + React Testing Library
 npm run build         # build de productie in dist/
 ```
 
+## Teste end-to-end (Cypress)
+
+Testele din `cypress/e2e/` parcurg aplicația în browser, pe datele reale ale backend-ului. Înainte de rulare trebuie pornite backend-ul (cu utilizatorii de demo din tabelul de mai sus) și interfața (`npm run dev`).
+
+```bash
+npm run cy:run    # ruleaza toate testele in terminal (Electron, fara fereastra)
+npm run cy:open   # deschide Cypress, pentru a urmari testele pas cu pas
+```
+
+- `administrare-facilitati.cy.js` (TA-02): administratorul adaugă o facilitate, o vede pe pagina publică și o șterge; studentul nu are acces la pagina de administrare. Facilitatea creată are o denumire unică și este ștearsă la final, deci testul se poate rula de mai multe ori.
+
+Conturile folosite sunt cele de demo, din `cypress.config.js`. Se pot schimba fără să modifici fișierul, cu variabile de mediu (`CYPRESS_ADMIN_EMAIL`, `CYPRESS_ADMIN_PAROLA`, `CYPRESS_STUDENT_EMAIL`, `CYPRESS_STUDENT_PAROLA`).
+
 ## Convenții
 
 - [CODING_STYLE.md](CODING_STYLE.md) – coding style-ul frontend-ului și cum este impus.

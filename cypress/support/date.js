@@ -1,18 +1,7 @@
-// Datele comune testelor E2E: adresa backend-ului si conturile de demo create
-// de `npm run setup` in backend (README-ul backend-ului).
+// Datele comune testelor E2E: adresa backend-ului si formatarea datelor ca in
+// aplicatie. Conturile de demo sunt in `env`, in cypress.config.js.
 
 export const API = 'http://localhost:3000/api/v1';
-
-export const CONTURI = {
-  student: {
-    email: 'student.demo@student.usv.ro',
-    parola: 'StudentDemo2026',
-  },
-  admin: {
-    email: 'admin.demo@usv.ro',
-    parola: 'AdminDemo2026',
-  },
-};
 
 /**
  * Data `AAAA-LL-ZZ` de peste `zile` zile, in ora Romaniei, ca in aplicatie.

@@ -113,19 +113,11 @@ export default [
     },
   },
   {
-    // Testele E2E Cypress: globalele lui Cypress si Mocha, ca la testele unitare.
+    // Testele end-to-end: functiile Mocha (describe, it) si obiectele
+    // globale ale Cypress.
     files: ['cypress/**'],
     languageOptions: {
-      globals: {
-        ...globals.mocha,
-        cy: 'readonly',
-        Cypress: 'readonly',
-        expect: 'readonly',
-      },
-    },
-    rules: {
-      'max-lines-per-function': 'off',
-      'jsdoc/require-jsdoc': 'off',
+      globals: { ...globals.mocha, cy: 'readonly', Cypress: 'readonly' },
     },
   },
   {
