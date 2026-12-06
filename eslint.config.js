@@ -113,6 +113,22 @@ export default [
     },
   },
   {
+    // Testele E2E Cypress: globalele lui Cypress si Mocha, ca la testele unitare.
+    files: ['cypress/**'],
+    languageOptions: {
+      globals: {
+        ...globals.mocha,
+        cy: 'readonly',
+        Cypress: 'readonly',
+        expect: 'readonly',
+      },
+    },
+    rules: {
+      'max-lines-per-function': 'off',
+      'jsdoc/require-jsdoc': 'off',
+    },
+  },
+  {
     // Scripturile Node rulate din terminal pot afisa mesaje informative.
     files: ['*.config.js', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } },
