@@ -1,12 +1,17 @@
 // TA-02 (Testiny): administrarea facilitatilor, de la formularul
 // administratorului pana la pagina publica, si refuzul paginii pentru student.
 
+// Prefixul facilitatilor create de test; dupa fiecare test se sterg toate.
+const PREFIX_TEST = 'Teren test E2E';
+
 describe('TA-02 Administrarea facilitatilor', () => {
+  afterEach(() => cy.deleteFacilitatiDeTest(PREFIX_TEST));
+
   it('administratorul adauga o facilitate, o vede in lista publica si o sterge', () => {
     // Denumire unica, ca testul sa se poata rula de mai multe ori.
-    const denumire = `Teren test E2E ${Date.now()}`;
+    const denumire = `${PREFIX_TEST} ${Date.now()}`;
 
-    cy.autentificaAdministrator();
+    cy.loginAdministrator();
     cy.visit('/admin/facilitati');
     cy.findByRole('heading', { name: 'Administrarea facilităților' });
 
@@ -38,7 +43,7 @@ describe('TA-02 Administrarea facilitatilor', () => {
   });
 
   it('studentul nu are acces la pagina de administrare', () => {
-    cy.autentificaStudent();
+    cy.loginStudent();
     cy.visit('/admin/facilitati');
 
     cy.findByRole('heading', { name: 'Nu ai acces la această pagină' });

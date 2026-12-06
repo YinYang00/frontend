@@ -1,25 +1,55 @@
 // Se incarca inaintea fiecarui fisier de test: interogarile Testing Library
-// (findByRole, findByLabelText...), aceleasi ca in testele Vitest.
+// (findByRole, findByLabelText...), aceleasi ca in testele Vitest, si
+// comenzile de autentificare cu conturile de demo.
 import '@testing-library/cypress/add-commands';
 
+const API_URL = 'http://localhost:3000/api/v1';
+
+// Cheile din `env` (cypress.config.js) pentru fiecare cont de demo.
+const CONTURI = {
+  administrator: { email: 'ADMIN_EMAIL', parola: 'ADMIN_PAROLA' },
+  student: { email: 'STUDENT_EMAIL', parola: 'STUDENT_PAROLA' },
+};
+
 /**
- * Autentifica utilizatorul din formularul paginii /autentificare si asteapta
- * revenirea pe pagina principala. Datele contului vin din `env` (Cypress 16:
- * `cy.env`), cu cheile `<prefix>_EMAIL` si `<prefix>_PAROLA`.
- * @param {'ADMIN' | 'STUDENT'} prefix
+ * Autentifica contul din formularul paginii /autentificare si asteapta
+ * revenirea pe pagina principala.
+ * @param {{email: string, parola: string}} chei Cheile contului din `env`.
  */
-function autentifica(prefix) {
-  const cheieEmail = `${prefix}_EMAIL`;
-  const cheieParola = `${prefix}_PAROLA`;
-  cy.env([cheieEmail, cheieParola]).then((cont) => {
+function login(chei) {
+  cy.env([chei.email, chei.parola]).then((env) => {
     cy.visit('/autentificare');
-    cy.findByLabelText('E-mail').type(cont[cheieEmail]);
-    cy.findByLabelText('Parolă').type(cont[cheieParola], { log: false });
+    cy.findByLabelText('E-mail').type(env[chei.email]);
+    cy.findByLabelText('Parolă').type(env[chei.parola], { log: false });
     cy.findByRole('button', { name: 'Autentifică-te' }).click();
     cy.location('pathname').should('eq', '/facilitati');
   });
 }
 
-Cypress.Commands.add('autentificaAdministrator', () => autentifica('ADMIN'));
+Cypress.Commands.add('loginAdministrator', () => login(CONTURI.administrator));
 
-Cypress.Commands.add('autentificaStudent', () => autentifica('STUDENT'));
+Cypress.Commands.add('loginStudent', () => login(CONTURI.student));
+
+// Sterge prin API facilitatile a caror denumire incepe cu prefixul dat, ca un
+// test oprit la jumatate sa nu lase date in urma.
+Cypress.Commands.add('deleteFacilitatiDeTest', (prefix) => {
+  const { email, parola } = CONTURI.administrator;
+  cy.env([email, parola]).then((env) => {
+    cy.request('POST', `${API_URL}/auth/login`, {
+      email: env[email],
+      parola: env[parola],
+    }).then(({ body: { token } }) => {
+      cy.request(`${API_URL}/facilitati`).then(({ body: facilitati }) => {
+        facilitati
+          .filter(({ denumire }) => denumire.startsWith(prefix))
+          .forEach(({ id_facilitate: id }) =>
+            cy.request({
+              method: 'DELETE',
+              url: `${API_URL}/facilitati/${id}`,
+              headers: { Authorization: `Bearer ${token}` },
+            }),
+          );
+      });
+    });
+  });
+});
