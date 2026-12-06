@@ -6,3 +6,5 @@ coverage/
 *.log
 .DS_Store
 .claude/settings.local.json
+cypress/screenshots/
+cypress/videos/

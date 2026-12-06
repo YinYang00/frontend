@@ -113,6 +113,17 @@ export default [
     },
   },
   {
+    // Testele end-to-end: functiile Mocha (describe, it) si obiectele
+    // globale ale Cypress.
+    files: ['cypress/**'],
+    languageOptions: {
+      globals: { ...globals.mocha, cy: 'readonly', Cypress: 'readonly' },
+    },
+    rules: {
+      'max-lines-per-function': 'off',
+    },
+  },
+  {
     // Scripturile Node rulate din terminal pot afisa mesaje informative.
     files: ['*.config.js', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } },
