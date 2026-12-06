@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# Testele Cypress au nevoie de backend si ruleaza local (README), deci CI nu
+# descarca aplicatia Cypress la `npm ci`.
+env:
+  CYPRESS_INSTALL_BINARY: 0
+
 jobs:
   branch-name:
     runs-on: ubuntu-latest
