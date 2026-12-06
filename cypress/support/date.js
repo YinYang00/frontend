@@ -26,10 +26,19 @@ export function getZiRomania(zile = 0) {
   }).format(moment);
 }
 
+const FORMATTER_ORA = new Intl.DateTimeFormat('ro-RO', {
+  timeZone: 'Europe/Bucharest',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 /**
- * Un sufix unic pentru datele create de un test (conturi, facilitati).
+ * Ora `HH:MM` a unui moment, in ora Romaniei, formatata ca in aplicatie
+ * (`src/utils/oraRomania.js`).
+ * @param {string} moment
  * @returns {string}
  */
-export function getSufixUnic() {
-  return `${Date.now()}`;
+export function formatOra(moment) {
+  return FORMATTER_ORA.format(new Date(moment));
 }

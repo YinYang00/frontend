@@ -14,9 +14,9 @@ Cypress.Commands.add('getToken', (cont) =>
  * Se asigura ca facilitatea de demo cu denumirea data are sloturi in ziua
  * data: daca nu are, le genereaza ca administrator (08:00–22:00, cate o ora).
  * Intoarce id-ul facilitatii.
- * `cy.asiguraSloturi('Bazin de inot', '2026-12-07').then((id) => ...)`
+ * `cy.ensureSloturi('Bazin de inot', '2026-12-07').then((id) => ...)`
  */
-Cypress.Commands.add('asiguraSloturi', (denumire, zi) =>
+Cypress.Commands.add('ensureSloturi', (denumire, zi) =>
   cy.request(`${API}/facilitati`).then(({ body: facilitati }) => {
     const facilitate = facilitati.find((item) => item.denumire === denumire);
     expect(facilitate, `facilitatea de demo „${denumire}”`).to.exist;
@@ -44,19 +44,4 @@ Cypress.Commands.add('asiguraSloturi', (denumire, zi) =>
         );
       });
   }),
-);
-
-/**
- * Deschide o pagina deja autentificat cu un cont de demo: tokenul se pune in
- * localStorage inainte sa porneasca aplicatia, ca dupa un login real.
- * `cy.visitAutentificat('/rezervari', 'student')`
- */
-Cypress.Commands.add('visitAutentificat', (adresa, cont) =>
-  cy.getToken(cont).then((token) =>
-    cy.visit(adresa, {
-      onBeforeLoad(win) {
-        win.localStorage.setItem('token', token);
-      },
-    }),
-  ),
 );
