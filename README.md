@@ -61,6 +61,7 @@ npm run cy:open   # deschide Cypress, pentru a urmari testele pas cu pas
 ```
 
 - `administrare-facilitati.cy.js` (TA-02): administratorul adaugă o facilitate, o vede pe pagina publică și o șterge; studentul nu are acces la pagina de administrare. Facilitatea creată are o denumire unică și este ștearsă la final, deci testul se poate rula de mai multe ori.
+- `sloturi-timp-real.cy.js` (TA-03): studentul are deschisă pagina unei facilități, iar administratorul blochează prin API un slot pentru mentenanță. Fără reîncărcarea paginii, slotul apare ca „Mentenanță”, iar un dialog de rezervare deschis pe el anunță „Slotul tocmai a fost ocupat”. Slotul este deblocat după fiecare test.
 
 Conturile folosite sunt cele de demo, din `cypress.config.js`. Se pot schimba fără să modifici fișierul, cu variabile de mediu (`CYPRESS_ADMIN_EMAIL`, `CYPRESS_ADMIN_PAROLA`, `CYPRESS_STUDENT_EMAIL`, `CYPRESS_STUDENT_PAROLA`).
 
