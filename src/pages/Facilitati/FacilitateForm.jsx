@@ -69,7 +69,7 @@ export default function FacilitateForm({
   });
   const [imagine, setImagine] = useState({ fisier: null, eroare: null });
 
-  const alegeImagine = (fisier) =>
+  const handleImagineChange = (fisier) =>
     setImagine(
       fisier
         ? { fisier, eroare: getEroareImagine(fisier) }
@@ -77,7 +77,7 @@ export default function FacilitateForm({
     );
 
   // Un fisier respins blocheaza salvarea pana la alegerea altuia.
-  const trimite = (date) => {
+  const handleValidSubmit = (date) => {
     if (!imagine.eroare) {
       onSubmit(date, imagine.fisier);
     }
@@ -86,7 +86,7 @@ export default function FacilitateForm({
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(trimite)}
+      onSubmit={handleSubmit(handleValidSubmit)}
       className="grid gap-4 sm:grid-cols-2"
       aria-label={facilitate ? 'Editează facilitatea' : 'Adaugă facilitate'}
     >
@@ -116,7 +116,7 @@ export default function FacilitateForm({
         fisier={imagine.eroare ? null : imagine.fisier}
         eroare={imagine.eroare}
         imagineActuala={facilitate?.imagine}
-        onAlege={alegeImagine}
+        onAlege={handleImagineChange}
       />
       <div className="flex justify-end gap-3 sm:col-span-2">
         <button type="button" className="btn btn-secundar" onClick={onCancel}>

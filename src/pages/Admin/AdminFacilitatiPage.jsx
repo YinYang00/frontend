@@ -5,10 +5,8 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import Icon from '../../components/Icon.jsx';
 import StatusMessage from '../../components/StatusMessage.jsx';
 import {
-  useCreateFacilitate,
   useDeleteFacilitate,
-  useUpdateFacilitate,
-  useUpdateImagineFacilitate,
+  useSalvareFacilitate,
 } from '../../hooks/useFacilitati.js';
 
 import FacilitateEditor from '../Facilitati/FacilitateEditor.jsx';
@@ -73,48 +71,6 @@ function ActiuniFacilitate({ facilitate, onEdit, onDelete }) {
 }
 
 /**
- * Salvarea din formular: creeaza sau modifica facilitatea, apoi, daca s-a ales
- * o imagine, o incarca. Imaginea are nevoie de id-ul facilitatii, deci se
- * trimite dupa salvare. Daca incarcarea esueaza, formularul trece pe
- * facilitatea salvata, ca o noua salvare sa o modifice, nu sa o creeze din nou.
- * @param {object | undefined} editata Facilitatea editata; lipseste la adaugare.
- * @param {object} callbacks
- * @param {(salvata: object) => void} callbacks.onSalvata
- * @param {(salvata: object) => void} callbacks.onEsecImagine
- */
-function useSalvareFacilitate(editata, { onSalvata, onEsecImagine }) {
-  const creare = useCreateFacilitate();
-  const modificare = useUpdateFacilitate();
-  const incarcare = useUpdateImagineFacilitate();
-
-  const salveaza = (date, imagine) => {
-    const onSuccess = (salvata) => {
-      if (!imagine) {
-        onSalvata(salvata);
-        return;
-      }
-      incarcare.mutate(
-        { id: salvata.id_facilitate, imagine },
-        { onSuccess: onSalvata, onError: () => onEsecImagine(salvata) },
-      );
-    };
-    if (editata) {
-      modificare.mutate({ id: editata.id_facilitate, date }, { onSuccess });
-      return;
-    }
-    creare.mutate(date, { onSuccess });
-  };
-
-  const reset = () => {
-    creare.reset();
-    modificare.reset();
-    incarcare.reset();
-  };
-
-  return { salvare: editata ? modificare : creare, incarcare, salveaza, reset };
-}
-
-/**
  * Pagina de administrare a facilitatilor: listare, adaugare, editare si
  * stergere, cu datele reale de la backend. Fiecare facilitate duce la
  * pagina ei de administrare.
@@ -124,12 +80,15 @@ export default function AdminFacilitatiPage() {
   const [formular, setFormular] = useState(null);
   const [deSters, setDeSters] = useState(null);
   const [mesaj, setMesaj] = useState(null);
+  // Formularul porneste de la zero doar cand e deschis din nou, nu si cand
+  // trece pe facilitatea abia creata, dupa o eroare la incarcarea imaginii.
+  const [cheieFormular, setCheieFormular] = useState(0);
 
   const stergere = useDeleteFacilitate();
   const editata = formular === FORMULAR_NOU ? undefined : formular;
   // Erorile nu se prind aici: raman in starea mutatiei si sunt afisate
   // deasupra formularului, respectiv in dialogul de confirmare.
-  const { salvare, incarcare, salveaza, reset } = useSalvareFacilitate(
+  const { salvare, incarcare, handleSubmit, reset } = useSalvareFacilitate(
     editata,
     {
       onSalvata: (salvata) => {
@@ -143,6 +102,7 @@ export default function AdminFacilitatiPage() {
   const openFormular = (valoare) => {
     reset();
     setMesaj(null);
+    setCheieFormular((cheie) => cheie + 1);
     setFormular(valoare);
   };
 
@@ -168,10 +128,11 @@ export default function AdminFacilitatiPage() {
 
       {formular && (
         <FacilitateEditor
+          cheieFormular={cheieFormular}
           facilitate={editata}
           salvare={salvare}
           incarcare={incarcare}
-          onSubmit={salveaza}
+          onSubmit={handleSubmit}
           onCancel={() => setFormular(null)}
         />
       )}

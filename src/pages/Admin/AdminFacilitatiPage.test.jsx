@@ -244,6 +244,21 @@ describe('AdminFacilitatiPage', () => {
         screen.getByRole('heading', { name: 'Editează Bazin olimpic' }),
       ).toBeInTheDocument();
       expect(createFacilitate).toHaveBeenCalledTimes(1);
+
+      // A noua salvare pastreaza imaginea aleasa si o trimite din nou.
+      vi.mocked(updateFacilitate).mockResolvedValue(BAZIN);
+      vi.mocked(updateImagineFacilitate).mockResolvedValue(CU_IMAGINE);
+      await user.click(screen.getByRole('button', { name: 'Salvează' }));
+
+      expect(
+        await screen.findByText('Facilitatea „Bazin olimpic" a fost salvată.'),
+      ).toBeInTheDocument();
+      expect(vi.mocked(updateFacilitate).mock.calls[0][0]).toBe(7);
+      expect(vi.mocked(updateImagineFacilitate).mock.calls[1]).toEqual([
+        7,
+        IMAGINE,
+      ]);
+      expect(createFacilitate).toHaveBeenCalledTimes(1);
     });
   });
 });

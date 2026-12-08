@@ -86,10 +86,10 @@ export async function deleteFacilitate(id) {
  * @returns {Promise<object>} Facilitatea, cu noul camp `imagine`.
  */
 export async function updateImagineFacilitate(id, imagine) {
-  const date = new FormData();
-  date.append('imagine', imagine);
+  const corp = new FormData();
+  corp.append('imagine', imagine);
   // Fara Content-Type: browserul il pune singur, cu delimitatorul multipart.
-  const { data } = await httpClient.put(`${RESOURCE}/${id}/imagine`, date, {
+  const { data } = await httpClient.put(`${RESOURCE}/${id}/imagine`, corp, {
     headers: { 'Content-Type': undefined },
   });
   return data;

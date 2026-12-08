@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import Icon from '../../components/Icon.jsx';
 import {
@@ -18,14 +18,6 @@ function Previzualizare({ fisier, imagineActuala }) {
     () => (fisier ? URL.createObjectURL(fisier) : null),
     [fisier],
   );
-  useEffect(
-    () => () => {
-      if (adresaFisier) {
-        URL.revokeObjectURL(adresaFisier);
-      }
-    },
-    [adresaFisier],
-  );
 
   const adresa = adresaFisier ?? getAdresaImagine(imagineActuala);
   if (!adresa) {
@@ -39,6 +31,9 @@ function Previzualizare({ fisier, imagineActuala }) {
     <img
       src={adresa}
       alt={adresaFisier ? 'Previzualizarea imaginii' : 'Imaginea actuală'}
+      // Adresa temporara se elibereaza dupa afisare; imaginea ramane pe ecran.
+      // Fara efect de curatare, StrictMode nu o poate elibera inainte de afisare.
+      onLoad={() => adresaFisier && URL.revokeObjectURL(adresaFisier)}
       className="h-24 w-32 rounded-md object-cover"
     />
   );
@@ -74,7 +69,11 @@ export default function CampImagine({
             className="peer sr-only"
             aria-invalid={eroare ? 'true' : 'false'}
             aria-describedby={eroare ? 'imagine-eroare' : 'imagine-ajutor'}
-            onChange={(event) => onAlege(event.target.files?.[0] ?? null)}
+            onChange={(event) => {
+              onAlege(event.target.files?.[0] ?? null);
+              // Golit, ca acelasi fisier sa poata fi ales din nou.
+              event.target.value = '';
+            }}
           />
           <label
             htmlFor="imagine"
@@ -85,7 +84,11 @@ export default function CampImagine({
           </label>
           {fisier && <span className="text-xs text-ink">{fisier.name}</span>}
           {eroare ? (
-            <span id="imagine-eroare" className="text-sm text-red-700">
+            <span
+              id="imagine-eroare"
+              role="alert"
+              className="text-sm text-red-700"
+            >
               {eroare}
             </span>
           ) : (
