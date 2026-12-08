@@ -4,6 +4,10 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { getErrorMessage } from '../../api/httpClient.js';
 import StatusMessage from '../../components/StatusMessage.jsx';
 import { useFacilitate } from '../../hooks/useFacilitati.js';
+import {
+  useCreateInscriere,
+  useInscrieri,
+} from '../../hooks/useListaAsteptare.js';
 import { useSesiune } from '../../hooks/useSesiune.js';
 import { formatOra } from '../../utils/oraRomania.js';
 
@@ -22,24 +26,50 @@ function LinkInapoi() {
 }
 
 /**
- * Butonul de rezervare, doar pe sloturile libere.
+ * Actiunea pe un slot: rezervarea pe un slot liber; pe un slot ocupat,
+ * inscrierea pe lista de asteptare sau, daca utilizatorul e deja pe ea,
+ * pozitia lui.
  * @param {object} props
  * @param {object} props.slot
+ * @param {object | undefined} props.inscriere Inscrierea utilizatorului pe
+ *   lista slotului.
  * @param {(slot: object) => void} props.onRezerva
+ * @param {(slot: object) => void} props.onInscrie
+ * @param {boolean} props.isPending True cat timp o inscriere e in curs.
  */
-function ButonRezerva({ slot, onRezerva }) {
-  if (slot.stare !== 'Liber') {
+function ActiuneSlot({ slot, inscriere, onRezerva, onInscrie, isPending }) {
+  const interval = `${formatOra(slot.ora_inceput)} – ${formatOra(slot.ora_sfarsit)}`;
+  if (slot.stare === 'Liber') {
+    return (
+      <button
+        type="button"
+        className="btn btn-primar"
+        aria-label={`Rezervă ${interval}`}
+        onClick={() => onRezerva(slot)}
+      >
+        Rezervă
+      </button>
+    );
+  }
+  if (slot.stare !== 'Ocupat') {
     return null;
   }
-  const interval = `${formatOra(slot.ora_inceput)} – ${formatOra(slot.ora_sfarsit)}`;
+  if (inscriere) {
+    return (
+      <span className="eticheta-asteptare">
+        Pe lista de așteptare, poziția {inscriere.pozitie}
+      </span>
+    );
+  }
   return (
     <button
       type="button"
-      className="btn btn-primar"
-      aria-label={`Rezervă ${interval}`}
-      onClick={() => onRezerva(slot)}
+      className="btn btn-secundar"
+      aria-label={`Intră pe lista de așteptare ${interval}`}
+      disabled={isPending}
+      onClick={() => onInscrie(slot)}
     >
-      Rezervă
+      Intră pe lista de așteptare
     </button>
   );
 }
@@ -55,12 +85,20 @@ export default function FacilitatePage() {
   const { stare } = useSesiune();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
+  const { data: inscrieri = [] } = useInscrieri({
+    enabled: stare === 'autentificat',
+  });
+  const inscriereNoua = useCreateInscriere();
 
   // Guest-ul se autentifica si revine aici, in aceeasi zi (`?zi=` din adresa).
-  const handleRezerva = (slot) =>
+  const cuAutentificare = (actiune) => (slot) =>
     stare === 'guest'
       ? navigate('/autentificare', { state: { dela: pathname + search } })
-      : setSlotAles(slot);
+      : actiune(slot);
+  const handleRezerva = cuAutentificare(setSlotAles);
+  const handleInscrie = cuAutentificare((slot) =>
+    inscriereNoua.mutate(slot.id_slot),
+  );
 
   if (isPending) {
     return (
@@ -89,10 +127,23 @@ export default function FacilitatePage() {
           {facilitate.tip} · {facilitate.locatie}
         </p>
       </header>
+      {inscriereNoua.isError && (
+        <StatusMessage varianta="eroare">
+          {getErrorMessage(inscriereNoua.error)}
+        </StatusMessage>
+      )}
       <CalendarSloturi
         facilitate={facilitate}
         renderActiune={(slot) => (
-          <ButonRezerva slot={slot} onRezerva={handleRezerva} />
+          <ActiuneSlot
+            slot={slot}
+            inscriere={inscrieri.find(
+              (inscriere) => inscriere.slot.id_slot === slot.id_slot,
+            )}
+            onRezerva={handleRezerva}
+            onInscrie={handleInscrie}
+            isPending={inscriereNoua.isPending}
+          />
         )}
       />
       {slotAles && (

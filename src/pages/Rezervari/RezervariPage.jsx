@@ -7,6 +7,8 @@ import { useCancelRezervare, useRezervari } from '../../hooks/useRezervari.js';
 import { formatOra, formatZi } from '../../utils/oraRomania.js';
 
 import AnulareDialog from './AnulareDialog.jsx';
+import ListeAsteptare from './ListeAsteptare.jsx';
+import OfertePrimite from './OfertePrimite.jsx';
 import { getEticheta, isAnulabila, isViitoare } from './etichetaRezervare.js';
 
 /**
@@ -187,10 +189,12 @@ export default function RezervariPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-normal text-heading">Rezervările mele</h1>
         <p className="text-sm text-muted">
-          Rezervările tale viitoare și cele trecute.
+          Rezervările tale viitoare, cele trecute și listele de așteptare.
         </p>
       </header>
+      <OfertePrimite />
       <ListaRezervari />
+      <ListeAsteptare />
     </section>
   );
 }

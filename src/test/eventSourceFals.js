@@ -44,6 +44,18 @@ export function emiteSlotActualizat(date) {
 }
 
 /**
+ * Trimite `oferta-noua` pe toate conexiunile deschise, ca serverul.
+ * @param {object} date `id_inscriere`, `id_slot`, `expirare_oferta`.
+ */
+export function emiteOfertaNoua(date) {
+  conexiuni.forEach((conexiune) =>
+    conexiune.dispatchEvent(
+      new MessageEvent('oferta-noua', { data: JSON.stringify(date) }),
+    ),
+  );
+}
+
+/**
  * Anunta ca browserul a stabilit (sau a refacut) conexiunea.
  */
 export function stabilesteConexiunea() {

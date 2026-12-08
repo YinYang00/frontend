@@ -7,15 +7,28 @@ import { API_BASE_URL } from './httpClient.js';
  * @param {object} ascultatori
  * @param {() => void} ascultatori.onConectare Apelata la fiecare stabilire a
  *   conexiunii: evenimentele de dinainte nu se mai primesc.
- * @param {(eveniment: object) => void} ascultatori.onSlotActualizat Primeste
- *   `id_slot`, `id_facilitate`, `stare` si `locuri_libere`.
+ * @param {(eveniment: object) => void} [ascultatori.onSlotActualizat]
+ *   Primeste `id_slot`, `id_facilitate`, `stare` si `locuri_libere`.
+ * @param {(eveniment: object) => void} [ascultatori.onOfertaNoua] Primeste
+ *   `id_inscriere`, `id_slot` si `expirare_oferta`. Fluxul e public, deci
+ *   evenimentul vine pentru ofertele tuturor utilizatorilor.
  * @returns {() => void} Functia care inchide conexiunea.
  */
-export function ascultaEvenimentele({ onConectare, onSlotActualizat }) {
+export function ascultaEvenimentele({
+  onConectare,
+  onSlotActualizat,
+  onOfertaNoua,
+}) {
   const conexiune = new EventSource(`${API_BASE_URL}/evenimente`);
   conexiune.addEventListener('open', onConectare);
-  conexiune.addEventListener('slot-actualizat', (event) =>
-    onSlotActualizat(JSON.parse(event.data)),
-  );
+  const asculta = (tip, ascultator) => {
+    if (ascultator) {
+      conexiune.addEventListener(tip, (event) =>
+        ascultator(JSON.parse(event.data)),
+      );
+    }
+  };
+  asculta('slot-actualizat', onSlotActualizat);
+  asculta('oferta-noua', onOfertaNoua);
   return () => conexiune.close();
 }

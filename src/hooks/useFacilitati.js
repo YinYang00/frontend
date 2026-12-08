@@ -14,10 +14,16 @@ export const FACILITATI_KEY = ['facilitati'];
 
 /**
  * Lista facilitatilor de la server.
+ * @param {object} [optiuni]
+ * @param {boolean} [optiuni.enabled] `false` cand cererea nu trebuie trimisa.
  * @returns {import('@tanstack/react-query').UseQueryResult<object[]>}
  */
-export function useFacilitati() {
-  return useQuery({ queryKey: FACILITATI_KEY, queryFn: getFacilitati });
+export function useFacilitati({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: FACILITATI_KEY,
+    queryFn: getFacilitati,
+    enabled,
+  });
 }
 
 /**

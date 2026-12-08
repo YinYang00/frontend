@@ -14,6 +14,9 @@ vi.mock('../../api/rezervariApi.js', () => ({
   cancelRezervare: vi.fn(),
 }));
 vi.mock('../../api/utilizatoriApi.js', () => ({ getProfil: vi.fn() }));
+vi.mock('../../api/listaAsteptareApi.js', () => ({
+  getInscrieri: vi.fn().mockResolvedValue([]),
+}));
 
 const ACUM = new Date('2026-11-20T12:00:00+02:00');
 

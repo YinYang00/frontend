@@ -48,4 +48,9 @@
   .card {
     @apply rounded-xl border border-line bg-white;
   }
+
+  /* Starea galbena a listei de asteptare. */
+  .eticheta-asteptare {
+    @apply rounded-md bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning;
+  }
 }
