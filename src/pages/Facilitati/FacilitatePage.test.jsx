@@ -3,6 +3,9 @@ import { Route } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getFacilitate, getSloturi } from '../../api/facilitatiApi.js';
+import { salveazaToken } from '../../api/httpClient.js';
+import { createInscriere, getInscrieri } from '../../api/listaAsteptareApi.js';
+import { getProfil } from '../../api/utilizatoriApi.js';
 import { renderAplicatia } from '../../test/renderAplicatia.jsx';
 
 import FacilitatePage from './FacilitatePage.jsx';
@@ -12,6 +15,18 @@ vi.mock('../../api/facilitatiApi.js', () => ({
   getSloturi: vi.fn(),
 }));
 vi.mock('../../api/utilizatoriApi.js', () => ({ getProfil: vi.fn() }));
+vi.mock('../../api/listaAsteptareApi.js', () => ({
+  getInscrieri: vi.fn(),
+  createInscriere: vi.fn(),
+}));
+
+const ANA = {
+  id_utilizator: 1,
+  nume: 'Ana Pop',
+  email: 'ana.pop@student.usv.ro',
+  categorie: 'Student',
+  rol: 'Utilizator',
+};
 
 const BAZIN = {
   id_facilitate: 7,
@@ -170,6 +185,94 @@ describe('FacilitatePage', () => {
   });
 });
 
+describe('FacilitatePage, lista de asteptare', () => {
+  const OCUPAT = slot(2, '2026-10-25T07:00:00Z', 'Ocupat', 0);
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(ACUM);
+    salveazaToken('token-ana');
+    vi.mocked(getProfil).mockResolvedValue(ANA);
+    vi.mocked(getFacilitate).mockReset().mockResolvedValue(BAZIN);
+    vi.mocked(getSloturi)
+      .mockReset()
+      .mockResolvedValue([slot(1, '2026-10-25T06:00:00Z', 'Liber', 3), OCUPAT]);
+    vi.mocked(getInscrieri).mockReset().mockResolvedValue([]);
+    vi.mocked(createInscriere).mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('inscrie utilizatorul pe lista slotului ocupat si arata pozitia lui', async () => {
+    vi.mocked(createInscriere).mockResolvedValue(inscriere(5, OCUPAT, 3));
+    const user = renderAplicatia('/facilitati/7', RUTE);
+
+    const buton = await screen.findByRole('button', {
+      name: 'Intră pe lista de așteptare 09:00 – 10:00',
+    });
+    expect(
+      screen.getAllByRole('button', { name: /lista de așteptare/ }),
+    ).toHaveLength(1);
+    vi.mocked(getInscrieri).mockResolvedValue([inscriere(5, OCUPAT, 3)]);
+    await user.click(buton);
+
+    expect(createInscriere).toHaveBeenCalledWith(2);
+    const randOcupat = (await screen.findByText(/poziția 3/)).closest('li');
+    expect(randOcupat).toHaveTextContent(
+      /09:00 – 10:00.*Pe lista de așteptare, poziția 3/,
+    );
+    expect(
+      screen.queryByRole('button', { name: /Intră pe lista/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('arata refuzul serverului la inscriere', async () => {
+    vi.mocked(createInscriere).mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          cod: 'SLOT_LIBER',
+          mesaj: 'Slotul are locuri libere: il poti rezerva direct.',
+        },
+      },
+    });
+    const user = renderAplicatia('/facilitati/7', RUTE);
+
+    await user.click(
+      await screen.findByRole('button', { name: /Intră pe lista/ }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Slotul are locuri libere',
+    );
+    expect(getSloturi).toHaveBeenCalledTimes(2);
+  });
+
+  it('trimite guest-ul la autentificare, fara sa-l inscrie', async () => {
+    localStorage.clear();
+    const user = renderAplicatia(
+      '/facilitati/7',
+      <>
+        {RUTE}
+        <Route path="/autentificare" element={<h1>Autentificare</h1>} />
+      </>,
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: /Intră pe lista/ }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Autentificare' }),
+    ).toBeInTheDocument();
+    expect(createInscriere).not.toHaveBeenCalled();
+    expect(getInscrieri).not.toHaveBeenCalled();
+  });
+});
+
 /**
  * Un slot de o ora, ca in raspunsul API.
  * @param {number} id
@@ -187,5 +290,22 @@ function slot(id, inceput, stare, locuriLibere) {
     ora_sfarsit: sfarsit.toISOString(),
     stare,
     locuri_libere: locuriLibere,
+  };
+}
+
+/**
+ * O inscriere pe lista de asteptare, ca in raspunsul GET /lista-asteptare.
+ * @param {number} id
+ * @param {object} slotInscriere
+ * @param {number} pozitie
+ * @param {string | null} [expirareOferta]
+ * @returns {object}
+ */
+function inscriere(id, slotInscriere, pozitie, expirareOferta = null) {
+  return {
+    id_inscriere: id,
+    pozitie,
+    expirare_oferta: expirareOferta,
+    slot: slotInscriere,
   };
 }
