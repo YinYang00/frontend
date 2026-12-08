@@ -9,6 +9,7 @@ import {
   useInscrieri,
 } from '../../hooks/useListaAsteptare.js';
 import { useSesiune } from '../../hooks/useSesiune.js';
+import { getAdresaImagine } from '../../utils/imagineFacilitate.js';
 import { formatOra } from '../../utils/oraRomania.js';
 
 import CalendarSloturi from './CalendarSloturi.jsx';
@@ -22,6 +23,33 @@ function LinkInapoi() {
     <Link to="/facilitati" className="text-sm text-usv hover:underline">
       ← Înapoi la facilități
     </Link>
+  );
+}
+
+/**
+ * Antetul paginii: legatura inapoi, denumirea, tipul, locatia si, daca
+ * exista, imaginea facilitatii.
+ * @param {object} props
+ * @param {object} props.facilitate
+ */
+function AntetFacilitate({ facilitate }) {
+  return (
+    <header className="flex flex-col items-start gap-2">
+      <LinkInapoi />
+      <h1 className="text-3xl font-normal text-heading">
+        {facilitate.denumire}
+      </h1>
+      <p className="text-sm text-muted">
+        {facilitate.tip} · {facilitate.locatie}
+      </p>
+      {facilitate.imagine && (
+        <img
+          src={getAdresaImagine(facilitate.imagine)}
+          alt={facilitate.denumire}
+          className="h-48 w-full max-w-2xl rounded-xl object-cover"
+        />
+      )}
+    </header>
   );
 }
 
@@ -118,15 +146,7 @@ export default function FacilitatePage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col items-start gap-2">
-        <LinkInapoi />
-        <h1 className="text-3xl font-normal text-heading">
-          {facilitate.denumire}
-        </h1>
-        <p className="text-sm text-muted">
-          {facilitate.tip} · {facilitate.locatie}
-        </p>
-      </header>
+      <AntetFacilitate facilitate={facilitate} />
       {inscriereNoua.isError && (
         <StatusMessage varianta="eroare">
           {getErrorMessage(inscriereNoua.error)}

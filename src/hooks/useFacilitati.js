@@ -8,6 +8,7 @@ import {
   getFacilitate,
   getFacilitati,
   updateFacilitate,
+  updateImagineFacilitate,
 } from '../api/facilitatiApi.js';
 
 export const FACILITATI_KEY = ['facilitati'];
@@ -70,9 +71,70 @@ export function useUpdateFacilitate() {
 }
 
 /**
+ * Incarca imaginea unei facilitati; primeste { id, imagine }.
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useUpdateImagineFacilitate() {
+  return useFacilitateMutation(({ id, imagine }) =>
+    updateImagineFacilitate(id, imagine),
+  );
+}
+
+/**
  * Sterge o facilitate; primeste id-ul.
  * @returns {import('@tanstack/react-query').UseMutationResult}
  */
 export function useDeleteFacilitate() {
   return useFacilitateMutation(deleteFacilitate);
+}
+
+/**
+ * Salvarea din formular: creeaza sau modifica facilitatea, apoi, daca s-a ales
+ * o imagine, o incarca. Imaginea are nevoie de id-ul facilitatii, deci se
+ * trimite dupa salvare. Daca incarcarea esueaza, formularul trece pe
+ * facilitatea salvata, ca o noua salvare sa o modifice, nu sa o creeze din nou.
+ * @param {object | undefined} editata Facilitatea editata; lipseste la adaugare.
+ * @param {object} callbacks
+ * @param {(salvata: object) => void} callbacks.onSalvata
+ * @param {(salvata: object) => void} callbacks.onEsecImagine
+ * @returns {{salvare: object, incarcare: object, reset: () => void,
+ *   handleSubmit: (date: object, imagine: File | null) => void}}
+ */
+export function useSalvareFacilitate(editata, { onSalvata, onEsecImagine }) {
+  const creare = useCreateFacilitate();
+  const modificare = useUpdateFacilitate();
+  const incarcare = useUpdateImagineFacilitate();
+
+  const reset = () => {
+    creare.reset();
+    modificare.reset();
+    incarcare.reset();
+  };
+
+  const handleSubmit = (date, imagine) => {
+    // O eroare veche nu ramane afisata langa rezultatul noii salvari.
+    reset();
+    const onSuccess = (salvata) => {
+      if (!imagine) {
+        onSalvata(salvata);
+        return;
+      }
+      incarcare.mutate(
+        { id: salvata.id_facilitate, imagine },
+        { onSuccess: onSalvata, onError: () => onEsecImagine(salvata) },
+      );
+    };
+    if (editata) {
+      modificare.mutate({ id: editata.id_facilitate, date }, { onSuccess });
+      return;
+    }
+    creare.mutate(date, { onSuccess });
+  };
+
+  return {
+    salvare: editata ? modificare : creare,
+    incarcare,
+    handleSubmit,
+    reset,
+  };
 }

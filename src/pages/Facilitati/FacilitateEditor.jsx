@@ -7,14 +7,20 @@ import FacilitateForm from './FacilitateForm.jsx';
  * Panoul cu formularul de adaugare sau editare si eroarea trimisa de server.
  * @param {object} props
  * @param {object} [props.facilitate] Facilitatea editata; lipseste la adaugare.
+ * @param {number} props.cheieFormular Se schimba cand formularul trebuie
+ *   golit (la fiecare deschidere).
  * @param {import('@tanstack/react-query').UseMutationResult} props.salvare
  *   Mutatia folosita pentru salvare (creare sau modificare).
- * @param {(date: object) => void} props.onSubmit
+ * @param {import('@tanstack/react-query').UseMutationResult} props.incarcare
+ *   Mutatia care incarca imaginea, dupa salvare.
+ * @param {(date: object, imagine: File | null) => void} props.onSubmit
  * @param {() => void} props.onCancel
  */
 export default function FacilitateEditor({
   facilitate,
+  cheieFormular,
   salvare,
+  incarcare,
   onSubmit,
   onCancel,
 }) {
@@ -28,10 +34,15 @@ export default function FacilitateEditor({
           {getErrorMessage(salvare.error)}
         </StatusMessage>
       )}
+      {incarcare.isError && (
+        <StatusMessage varianta="eroare">
+          {getErrorMessage(incarcare.error)}
+        </StatusMessage>
+      )}
       <FacilitateForm
-        key={facilitate?.id_facilitate ?? 'nou'}
+        key={cheieFormular}
         facilitate={facilitate}
-        isSaving={salvare.isPending}
+        isSaving={salvare.isPending || incarcare.isPending}
         onSubmit={onSubmit}
         onCancel={onCancel}
       />

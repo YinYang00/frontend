@@ -5,9 +5,8 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import Icon from '../../components/Icon.jsx';
 import StatusMessage from '../../components/StatusMessage.jsx';
 import {
-  useCreateFacilitate,
   useDeleteFacilitate,
-  useUpdateFacilitate,
+  useSalvareFacilitate,
 } from '../../hooks/useFacilitati.js';
 
 import FacilitateEditor from '../Facilitati/FacilitateEditor.jsx';
@@ -81,36 +80,35 @@ export default function AdminFacilitatiPage() {
   const [formular, setFormular] = useState(null);
   const [deSters, setDeSters] = useState(null);
   const [mesaj, setMesaj] = useState(null);
+  // Formularul porneste de la zero doar cand e deschis din nou, nu si cand
+  // trece pe facilitatea abia creata, dupa o eroare la incarcarea imaginii.
+  const [cheieFormular, setCheieFormular] = useState(0);
 
-  const creare = useCreateFacilitate();
-  const modificare = useUpdateFacilitate();
   const stergere = useDeleteFacilitate();
   const editata = formular === FORMULAR_NOU ? undefined : formular;
+  // Erorile nu se prind aici: raman in starea mutatiei si sunt afisate
+  // deasupra formularului, respectiv in dialogul de confirmare.
+  const { salvare, incarcare, handleSubmit, reset } = useSalvareFacilitate(
+    editata,
+    {
+      onSalvata: (salvata) => {
+        setFormular(null);
+        setMesaj(`Facilitatea „${salvata.denumire}" a fost salvată.`);
+      },
+      onEsecImagine: setFormular,
+    },
+  );
 
   const openFormular = (valoare) => {
-    creare.reset();
-    modificare.reset();
+    reset();
     setMesaj(null);
+    setCheieFormular((cheie) => cheie + 1);
     setFormular(valoare);
   };
 
   const openStergere = (facilitate) => {
     stergere.reset();
     setDeSters(facilitate);
-  };
-
-  // Erorile nu se prind aici: raman in starea mutatiei si sunt afisate
-  // deasupra formularului, respectiv in dialogul de confirmare.
-  const handleSubmit = (date) => {
-    const onSuccess = (salvata) => {
-      setFormular(null);
-      setMesaj(`Facilitatea „${salvata.denumire}" a fost salvată.`);
-    };
-    if (editata) {
-      modificare.mutate({ id: editata.id_facilitate, date }, { onSuccess });
-      return;
-    }
-    creare.mutate(date, { onSuccess });
   };
 
   const handleDelete = () => {
@@ -130,8 +128,10 @@ export default function AdminFacilitatiPage() {
 
       {formular && (
         <FacilitateEditor
+          cheieFormular={cheieFormular}
           facilitate={editata}
-          salvare={editata ? modificare : creare}
+          salvare={salvare}
+          incarcare={incarcare}
           onSubmit={handleSubmit}
           onCancel={() => setFormular(null)}
         />
