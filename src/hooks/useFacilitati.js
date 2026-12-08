@@ -8,6 +8,7 @@ import {
   getFacilitate,
   getFacilitati,
   updateFacilitate,
+  updateImagineFacilitate,
 } from '../api/facilitatiApi.js';
 
 export const FACILITATI_KEY = ['facilitati'];
@@ -67,6 +68,16 @@ export function useCreateFacilitate() {
  */
 export function useUpdateFacilitate() {
   return useFacilitateMutation(({ id, date }) => updateFacilitate(id, date));
+}
+
+/**
+ * Incarca imaginea unei facilitati; primeste { id, imagine }.
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useUpdateImagineFacilitate() {
+  return useFacilitateMutation(({ id, imagine }) =>
+    updateImagineFacilitate(id, imagine),
+  );
 }
 
 /**

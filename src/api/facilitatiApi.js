@@ -77,3 +77,20 @@ export async function updateFacilitate(id, facilitate) {
 export async function deleteFacilitate(id) {
   await httpClient.delete(`${RESOURCE}/${id}`);
 }
+
+/**
+ * PUT /facilitati/:id_facilitate/imagine. Imaginea noua o inlocuieste pe cea
+ * existenta.
+ * @param {number} id
+ * @param {File} imagine JPG, PNG sau WebP, maximum 5 MB.
+ * @returns {Promise<object>} Facilitatea, cu noul camp `imagine`.
+ */
+export async function updateImagineFacilitate(id, imagine) {
+  const date = new FormData();
+  date.append('imagine', imagine);
+  // Fara Content-Type: browserul il pune singur, cu delimitatorul multipart.
+  const { data } = await httpClient.put(`${RESOURCE}/${id}/imagine`, date, {
+    headers: { 'Content-Type': undefined },
+  });
+  return data;
+}

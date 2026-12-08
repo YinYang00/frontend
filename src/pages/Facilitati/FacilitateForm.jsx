@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { getEroareImagine } from '../../utils/imagineFacilitate.js';
 import { zodResolver } from '../../utils/zodResolver.js';
+
+import CampImagine from './CampImagine.jsx';
 
 // Aceleasi limite ca tabela facilitate si validarea din backend.
 const schema = z.object({
@@ -45,7 +49,8 @@ const VALORI_GOALE = {
  * @param {object} props
  * @param {object} [props.facilitate] Facilitatea editata; lipseste la adaugare.
  * @param {boolean} props.isSaving True cat timp cererea este in curs.
- * @param {(date: object) => void} props.onSubmit Primeste datele validate.
+ * @param {(date: object, imagine: File | null) => void} props.onSubmit
+ *   Primeste datele validate si imaginea aleasa (null daca nu s-a ales).
  * @param {() => void} props.onCancel
  */
 export default function FacilitateForm({
@@ -62,11 +67,26 @@ export default function FacilitateForm({
     resolver: zodResolver(schema),
     defaultValues: facilitate ?? VALORI_GOALE,
   });
+  const [imagine, setImagine] = useState({ fisier: null, eroare: null });
+
+  const alegeImagine = (fisier) =>
+    setImagine(
+      fisier
+        ? { fisier, eroare: getEroareImagine(fisier) }
+        : { fisier: null, eroare: null },
+    );
+
+  // Un fisier respins blocheaza salvarea pana la alegerea altuia.
+  const trimite = (date) => {
+    if (!imagine.eroare) {
+      onSubmit(date, imagine.fisier);
+    }
+  };
 
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(trimite)}
       className="grid gap-4 sm:grid-cols-2"
       aria-label={facilitate ? 'Editează facilitatea' : 'Adaugă facilitate'}
     >
@@ -92,6 +112,12 @@ export default function FacilitateForm({
           )}
         </div>
       ))}
+      <CampImagine
+        fisier={imagine.eroare ? null : imagine.fisier}
+        eroare={imagine.eroare}
+        imagineActuala={facilitate?.imagine}
+        onAlege={alegeImagine}
+      />
       <div className="flex justify-end gap-3 sm:col-span-2">
         <button type="button" className="btn btn-secundar" onClick={onCancel}>
           Renunță

@@ -1,12 +1,13 @@
 import { screen, within } from '@testing-library/react';
 import { Route } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   createFacilitate,
   deleteFacilitate,
   getFacilitati,
   updateFacilitate,
+  updateImagineFacilitate,
 } from '../../api/facilitatiApi.js';
 import { renderAplicatia } from '../../test/renderAplicatia.jsx';
 
@@ -17,6 +18,7 @@ vi.mock('../../api/facilitatiApi.js', () => ({
   createFacilitate: vi.fn(),
   updateFacilitate: vi.fn(),
   deleteFacilitate: vi.fn(),
+  updateImagineFacilitate: vi.fn(),
 }));
 vi.mock('../../api/utilizatoriApi.js', () => ({ getProfil: vi.fn() }));
 
@@ -39,6 +41,15 @@ describe('AdminFacilitatiPage', () => {
     vi.mocked(createFacilitate).mockReset();
     vi.mocked(deleteFacilitate).mockReset();
     vi.mocked(updateFacilitate).mockReset();
+    vi.mocked(updateImagineFacilitate).mockReset();
+    // jsdom nu are URL.createObjectURL, folosit pentru previzualizare.
+    URL.createObjectURL = vi.fn(() => 'blob:previzualizare');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  afterEach(() => {
+    delete URL.createObjectURL;
+    delete URL.revokeObjectURL;
   });
 
   it('duce de la fiecare facilitate la pagina ei de administrare', async () => {
@@ -120,5 +131,119 @@ describe('AdminFacilitatiPage', () => {
     expect(
       await screen.findByText('Facilitatea „Bazin olimpic" a fost ștearsă.'),
     ).toBeInTheDocument();
+  });
+
+  describe('imaginea facilitatii', () => {
+    const IMAGINE = new File(['png'], 'bazin.png', { type: 'image/png' });
+    const CU_IMAGINE = {
+      ...BAZIN,
+      imagine: '/api/v1/uploads/facilitati/bazin.png',
+    };
+
+    it('incarca imaginea aleasa dupa adaugarea facilitatii', async () => {
+      vi.mocked(getFacilitati).mockResolvedValue([]);
+      vi.mocked(createFacilitate).mockResolvedValue(BAZIN);
+      vi.mocked(updateImagineFacilitate).mockResolvedValue(CU_IMAGINE);
+      const user = renderAplicatia('/admin/facilitati', RUTE);
+
+      await user.click(
+        await screen.findByRole('button', { name: 'Adaugă facilitate' }),
+      );
+      await user.type(screen.getByLabelText('Denumire'), BAZIN.denumire);
+      await user.type(screen.getByLabelText('Tip'), BAZIN.tip);
+      await user.type(screen.getByLabelText('Capacitate maximă'), '30');
+      await user.type(screen.getByLabelText('Locație'), BAZIN.locatie);
+      await user.upload(screen.getByLabelText('Adaugă imagine'), IMAGINE);
+      vi.mocked(getFacilitati).mockResolvedValue([CU_IMAGINE]);
+      await user.click(screen.getByRole('button', { name: 'Salvează' }));
+
+      expect(
+        await screen.findByText('Facilitatea „Bazin olimpic" a fost salvată.'),
+      ).toBeInTheDocument();
+      expect(vi.mocked(updateImagineFacilitate).mock.calls[0]).toEqual([
+        7,
+        IMAGINE,
+      ]);
+      expect(
+        await screen.findByRole('img', { name: 'Bazin olimpic' }),
+      ).toHaveAttribute(
+        'src',
+        'http://localhost:3000/api/v1/uploads/facilitati/bazin.png',
+      );
+    });
+
+    it('inlocuieste imaginea la editare', async () => {
+      vi.mocked(getFacilitati).mockResolvedValue([CU_IMAGINE]);
+      vi.mocked(updateFacilitate).mockResolvedValue(CU_IMAGINE);
+      vi.mocked(updateImagineFacilitate).mockResolvedValue(CU_IMAGINE);
+      const user = renderAplicatia('/admin/facilitati', RUTE);
+
+      await user.click(
+        await screen.findByRole('button', { name: 'Editează Bazin olimpic' }),
+      );
+      expect(
+        screen.getByRole('img', { name: 'Imaginea actuală' }),
+      ).toBeInTheDocument();
+      await user.upload(screen.getByLabelText('Adaugă imagine'), IMAGINE);
+      await user.click(screen.getByRole('button', { name: 'Salvează' }));
+
+      expect(
+        await screen.findByText('Facilitatea „Bazin olimpic" a fost salvată.'),
+      ).toBeInTheDocument();
+      expect(vi.mocked(updateFacilitate).mock.calls[0][0]).toBe(7);
+      expect(vi.mocked(updateImagineFacilitate).mock.calls[0]).toEqual([
+        7,
+        IMAGINE,
+      ]);
+    });
+
+    it('nu incarca nicio imagine cand nu s-a ales una', async () => {
+      vi.mocked(getFacilitati).mockResolvedValue([BAZIN]);
+      vi.mocked(updateFacilitate).mockResolvedValue(BAZIN);
+      const user = renderAplicatia('/admin/facilitati', RUTE);
+
+      await user.click(
+        await screen.findByRole('button', { name: 'Editează Bazin olimpic' }),
+      );
+      await user.click(screen.getByRole('button', { name: 'Salvează' }));
+
+      expect(
+        await screen.findByText('Facilitatea „Bazin olimpic" a fost salvată.'),
+      ).toBeInTheDocument();
+      expect(updateImagineFacilitate).not.toHaveBeenCalled();
+    });
+
+    it('arata eroarea de la incarcare si lasa facilitatea salvata in editare', async () => {
+      vi.mocked(getFacilitati).mockResolvedValue([]);
+      vi.mocked(createFacilitate).mockResolvedValue(BAZIN);
+      vi.mocked(updateImagineFacilitate).mockRejectedValue({
+        response: {
+          data: {
+            cod: 'IMAGINE_INVALIDA',
+            mesaj: 'Imaginea trebuie sa fie JPG, PNG sau WebP.',
+          },
+        },
+      });
+      const user = renderAplicatia('/admin/facilitati', RUTE);
+
+      await user.click(
+        await screen.findByRole('button', { name: 'Adaugă facilitate' }),
+      );
+      await user.type(screen.getByLabelText('Denumire'), BAZIN.denumire);
+      await user.type(screen.getByLabelText('Tip'), BAZIN.tip);
+      await user.type(screen.getByLabelText('Capacitate maximă'), '30');
+      await user.type(screen.getByLabelText('Locație'), BAZIN.locatie);
+      await user.upload(screen.getByLabelText('Adaugă imagine'), IMAGINE);
+      await user.click(screen.getByRole('button', { name: 'Salvează' }));
+
+      expect(
+        await screen.findByText('Imaginea trebuie sa fie JPG, PNG sau WebP.'),
+      ).toBeInTheDocument();
+      // Facilitatea exista deja: o noua salvare o modifica, nu o creeaza din nou.
+      expect(
+        screen.getByRole('heading', { name: 'Editează Bazin olimpic' }),
+      ).toBeInTheDocument();
+      expect(createFacilitate).toHaveBeenCalledTimes(1);
+    });
   });
 });

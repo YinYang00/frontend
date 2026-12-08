@@ -74,6 +74,16 @@ describe('FacilitatePage', () => {
     expect(getSloturi).toHaveBeenCalledWith(7, '2026-10-25');
   });
 
+  it('arata imaginea facilitatii cand are una', async () => {
+    const imagine = '/api/v1/uploads/facilitati/bazin.webp';
+    vi.mocked(getFacilitate).mockResolvedValue({ ...BAZIN, imagine });
+
+    renderAplicatia('/facilitati/7', RUTE);
+
+    const img = await screen.findByRole('img', { name: 'Bazin olimpic' });
+    expect(img.src).toBe(`http://localhost:3000${imagine}`);
+  });
+
   it('cere sloturile zilei alese', async () => {
     const user = renderAplicatia('/facilitati/7', RUTE);
 

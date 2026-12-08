@@ -9,12 +9,15 @@ import FacilitateForm from './FacilitateForm.jsx';
  * @param {object} [props.facilitate] Facilitatea editata; lipseste la adaugare.
  * @param {import('@tanstack/react-query').UseMutationResult} props.salvare
  *   Mutatia folosita pentru salvare (creare sau modificare).
- * @param {(date: object) => void} props.onSubmit
+ * @param {import('@tanstack/react-query').UseMutationResult} props.incarcare
+ *   Mutatia care incarca imaginea, dupa salvare.
+ * @param {(date: object, imagine: File | null) => void} props.onSubmit
  * @param {() => void} props.onCancel
  */
 export default function FacilitateEditor({
   facilitate,
   salvare,
+  incarcare,
   onSubmit,
   onCancel,
 }) {
@@ -23,15 +26,20 @@ export default function FacilitateEditor({
       <h2 className="text-lg font-semibold text-ink">
         {facilitate ? `Editează ${facilitate.denumire}` : 'Facilitate nouă'}
       </h2>
-      {salvare.isError && (
-        <StatusMessage varianta="eroare">
-          {getErrorMessage(salvare.error)}
-        </StatusMessage>
-      )}
+      {[salvare, incarcare]
+        .filter((mutatie) => mutatie.isError)
+        .map((mutatie) => (
+          <StatusMessage
+            key={mutatie === salvare ? 'salvare' : 'incarcare'}
+            varianta="eroare"
+          >
+            {getErrorMessage(mutatie.error)}
+          </StatusMessage>
+        ))}
       <FacilitateForm
         key={facilitate?.id_facilitate ?? 'nou'}
         facilitate={facilitate}
-        isSaving={salvare.isPending}
+        isSaving={salvare.isPending || incarcare.isPending}
         onSubmit={onSubmit}
         onCancel={onCancel}
       />
