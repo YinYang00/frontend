@@ -4,6 +4,7 @@ import { NavLink, useLocation } from 'react-router';
 import { useSesiune } from '../hooks/useSesiune.js';
 import { CATEGORII } from '../utils/categorii.js';
 
+import CentruNotificari from './CentruNotificari.jsx';
 import Icon from './Icon.jsx';
 import UsvLogo from './UsvLogo.jsx';
 
@@ -171,17 +172,22 @@ export default function AppHeader() {
         <NavLink to="/" aria-label="USV Sport, pagina principală">
           <UsvLogo subtitlu="Campus Sports Booking" />
         </NavLink>
-        <button
-          ref={butonRef}
-          type="button"
-          className="btn btn-secundar md:hidden"
-          aria-expanded={isDeschis}
-          aria-controls={idMeniu}
-          onClick={comuta}
-        >
-          <Icon nume={isDeschis ? 'inchidere' : 'meniu'} />
-          Meniu
-        </button>
+        {/* Clopotelul ramane vizibil si cand meniul e strans pe telefon; pe
+            ecran lat trece dupa meniu. */}
+        <div className="flex items-center gap-2 md:order-last">
+          {stare !== 'guest' && <CentruNotificari />}
+          <button
+            ref={butonRef}
+            type="button"
+            className="btn btn-secundar md:hidden"
+            aria-expanded={isDeschis}
+            aria-controls={idMeniu}
+            onClick={comuta}
+          >
+            <Icon nume={isDeschis ? 'inchidere' : 'meniu'} />
+            Meniu
+          </button>
+        </div>
         <nav
           id={idMeniu}
           aria-label="Meniu principal"
