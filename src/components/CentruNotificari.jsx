@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useId, useRef } from 'react';
+import { Link } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient.js';
+import { useDeschisPeIntrare } from '../hooks/useDeschisPeIntrare.js';
 import {
   useMarkCitita,
   useNotificari,
@@ -17,7 +18,7 @@ import StatusMessage from './StatusMessage.jsx';
  * @param {number} necitite
  * @returns {string}
  */
-function etichetaClopotel(necitite) {
+function getEtichetaClopotel(necitite) {
   if (necitite === 0) {
     return 'Notificări';
   }
@@ -35,29 +36,40 @@ function NotificareItem({ notificare, onMarcheaza }) {
   const {
     id_notificare: id,
     mesaj,
-    data_trimiterii: data,
+    data_trimiterii: dataTrimiterii,
     citita,
   } = notificare;
+  const linkRef = useRef(null);
+  const idMesaj = useId();
+  // Dupa marcare butonul dispare; focusul trece pe notificare, ca sa nu
+  // ajunga pe inceputul paginii.
+  const handleMarcheaza = () => {
+    linkRef.current?.focus();
+    onMarcheaza(id);
+  };
   return (
     <li
       className={`flex flex-col gap-1 border-b border-line px-4 py-3 last:border-b-0 ${citita ? '' : 'bg-usv/5'}`}
     >
       {/* Notificarile nu au id-ul rezervarii, deci duc la lista lor. */}
       <Link
+        ref={linkRef}
+        id={idMesaj}
         to="/rezervari"
         className={`text-sm text-ink hover:text-usv hover:underline ${citita ? '' : 'font-medium'}`}
       >
         {mesaj}
       </Link>
       <div className="flex items-center justify-between gap-2">
-        <time dateTime={data} className="text-xs text-muted">
-          {formatZi(data)}, {formatOra(data)}
+        <time dateTime={dataTrimiterii} className="text-xs text-muted">
+          {formatZi(dataTrimiterii)}, {formatOra(dataTrimiterii)}
         </time>
         {!citita && (
           <button
             type="button"
             className="text-xs text-usv hover:underline"
-            onClick={() => onMarcheaza(id)}
+            aria-describedby={idMesaj}
+            onClick={handleMarcheaza}
           >
             Marchează ca citită
           </button>
@@ -77,9 +89,7 @@ function ListaNotificari({ query, idTitlu }) {
   const marcare = useMarkCitita();
   if (query.isPending) {
     return (
-      <p role="status" className="px-4 py-3 text-sm text-muted">
-        Se încarcă notificările…
-      </p>
+      <StatusMessage varianta="info">Se încarcă notificările…</StatusMessage>
     );
   }
   if (query.isError) {
@@ -113,36 +123,6 @@ function ListaNotificari({ query, idTitlu }) {
 }
 
 /**
- * Starea panoului: ramane deschis doar pe intrarea din istoric pe care a fost
- * deschis, deci se inchide singur la navigare; Escape il inchide si muta
- * focusul inapoi pe clopotel.
- * @returns {{isDeschis: boolean, comuta: () => void, butonRef: object}}
- */
-function usePanou() {
-  const { key } = useLocation();
-  const [deschisPe, setDeschisPe] = useState(null);
-  const butonRef = useRef(null);
-  const isDeschis = deschisPe === key;
-
-  useEffect(() => {
-    if (!isDeschis) {
-      return undefined;
-    }
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setDeschisPe(null);
-        butonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isDeschis]);
-
-  const comuta = () => setDeschisPe(isDeschis ? null : key);
-  return { isDeschis, comuta, butonRef };
-}
-
-/**
  * Centrul de notificari din antet, pentru utilizatorul autentificat:
  * clopotelul cu numarul notificarilor necitite si panoul cu lista lor.
  * Lista se actualizeaza in timp real.
@@ -151,7 +131,7 @@ export default function CentruNotificari() {
   const query = useNotificari();
   useNotificariInTimpReal();
   const necitite = (query.data ?? []).filter(({ citita }) => !citita).length;
-  const { isDeschis, comuta, butonRef } = usePanou();
+  const { isDeschis, comuta, butonRef } = useDeschisPeIntrare();
   const idPanou = useId();
   const idTitlu = useId();
 
@@ -160,8 +140,8 @@ export default function CentruNotificari() {
       <button
         ref={butonRef}
         type="button"
-        className="btn btn-secundar relative"
-        aria-label={etichetaClopotel(necitite)}
+        className="btn btn-secundar relative px-2.5"
+        aria-label={getEtichetaClopotel(necitite)}
         aria-expanded={isDeschis}
         aria-controls={idPanou}
         onClick={comuta}

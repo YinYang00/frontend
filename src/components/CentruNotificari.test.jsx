@@ -119,14 +119,18 @@ describe('CentruNotificari', () => {
       ANULARE,
       VECHE,
     ]);
-    await user.click(
-      within(primul).getByRole('button', { name: 'Marchează ca citită' }),
-    );
+    const marcare = within(primul).getByRole('button', {
+      name: 'Marchează ca citită',
+    });
+    expect(marcare).toHaveAccessibleDescription(CONFIRMARE.mesaj);
+    await user.click(marcare);
 
     expect(markCitita).toHaveBeenCalledWith(CONFIRMARE.id_notificare);
     expect(
       await screen.findByRole('button', { name: 'Notificări, 1 necitită' }),
     ).toBeInTheDocument();
+    // Butonul dispare, deci focusul ramane pe notificare, nu se pierde.
+    expect(within(primul).getByRole('link')).toHaveFocus();
   });
 
   it('o notificare duce la rezervarile utilizatorului', async () => {

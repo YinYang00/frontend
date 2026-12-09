@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { NavLink, useLocation } from 'react-router';
 
+import { useDeschisPeIntrare } from '../hooks/useDeschisPeIntrare.js';
 import { useSesiune } from '../hooks/useSesiune.js';
 import { CATEGORII } from '../utils/categorii.js';
 
@@ -126,36 +127,6 @@ function ListaPagini({ rol }) {
 }
 
 /**
- * Starea meniului strans pe telefon. Meniul ramane deschis doar pe intrarea
- * din istoric pe care a fost deschis, deci se inchide singur la navigare;
- * Escape il inchide si muta focusul inapoi pe buton.
- * @returns {{isDeschis: boolean, comuta: () => void, butonRef: object}}
- */
-function useMeniuMobil() {
-  const { key } = useLocation();
-  const [deschisPe, setDeschisPe] = useState(null);
-  const butonRef = useRef(null);
-  const isDeschis = deschisPe === key;
-
-  useEffect(() => {
-    if (!isDeschis) {
-      return undefined;
-    }
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setDeschisPe(null);
-        butonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isDeschis]);
-
-  const comuta = () => setDeschisPe(isDeschis ? null : key);
-  return { isDeschis, comuta, butonRef };
-}
-
-/**
  * Antetul aplicatiei: marca USV Sport si meniul principal dupa rol. Pe un
  * ecran ingust meniul se strange intr-un buton.
  */
@@ -163,7 +134,7 @@ export default function AppHeader() {
   const { stare, utilizator } = useSesiune();
   // Cat se incarca profilul se stie doar ca exista un cont, nu si rolul lui.
   const rol = stare === 'guest' ? GUEST : (utilizator?.rol ?? 'Utilizator');
-  const { isDeschis, comuta, butonRef } = useMeniuMobil();
+  const { isDeschis, comuta, butonRef } = useDeschisPeIntrare();
   const idMeniu = useId();
 
   return (
@@ -179,13 +150,14 @@ export default function AppHeader() {
           <button
             ref={butonRef}
             type="button"
-            className="btn btn-secundar md:hidden"
+            className="btn btn-secundar px-2.5 sm:px-4 md:hidden"
             aria-expanded={isDeschis}
             aria-controls={idMeniu}
             onClick={comuta}
           >
             <Icon nume={isDeschis ? 'inchidere' : 'meniu'} />
-            Meniu
+            {/* Pe telefon textul ar impinge butoanele pe al doilea rand. */}
+            <span className="sr-only sm:not-sr-only">Meniu</span>
           </button>
         </div>
         <nav
