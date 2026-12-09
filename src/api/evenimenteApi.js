@@ -12,12 +12,16 @@ import { API_BASE_URL } from './httpClient.js';
  * @param {(eveniment: object) => void} [ascultatori.onOfertaNoua] Primeste
  *   `id_inscriere`, `id_slot` si `expirare_oferta`. Fluxul e public, deci
  *   evenimentul vine pentru ofertele tuturor utilizatorilor.
+ * @param {(eveniment: object) => void} [ascultatori.onNotificareNoua]
+ *   Primeste doar `id_notificare`, ca fluxul public sa nu arate cui ii
+ *   apartine notificarea sau ce contine.
  * @returns {() => void} Functia care inchide conexiunea.
  */
 export function ascultaEvenimentele({
   onConectare,
   onSlotActualizat,
   onOfertaNoua,
+  onNotificareNoua,
 }) {
   const conexiune = new EventSource(`${API_BASE_URL}/evenimente`);
   conexiune.addEventListener('open', onConectare);
@@ -30,5 +34,6 @@ export function ascultaEvenimentele({
   };
   asculta('slot-actualizat', onSlotActualizat);
   asculta('oferta-noua', onOfertaNoua);
+  asculta('notificare-noua', onNotificareNoua);
   return () => conexiune.close();
 }

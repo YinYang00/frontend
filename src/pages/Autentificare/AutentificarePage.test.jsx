@@ -143,7 +143,9 @@ describe('AutentificarePage', () => {
     const antet = screen.getByRole('banner');
     expect(await within(antet).findByText('Ana Pop')).toBeInTheDocument();
     expect(within(antet).getByText('Student')).toBeInTheDocument();
-    expect(screen.getByText('Pagina principală')).toBeInTheDocument();
+    // Navigarea vine din callback-ul lui mutate, dupa ce antetul a primit
+    // deja profilul.
+    expect(await screen.findByText('Pagina principală')).toBeInTheDocument();
     expect(vi.mocked(loginUtilizator).mock.calls[0][0]).toEqual({
       email: ANA.email,
       parola: 'parola123',

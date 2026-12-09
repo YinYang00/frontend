@@ -56,6 +56,18 @@ export function emiteOfertaNoua(date) {
 }
 
 /**
+ * Trimite `notificare-noua` pe toate conexiunile deschise, ca serverul.
+ * @param {object} date `id_notificare`.
+ */
+export function emiteNotificareNoua(date) {
+  conexiuni.forEach((conexiune) =>
+    conexiune.dispatchEvent(
+      new MessageEvent('notificare-noua', { data: JSON.stringify(date) }),
+    ),
+  );
+}
+
+/**
  * Anunta ca browserul a stabilit (sau a refacut) conexiunea.
  */
 export function stabilesteConexiunea() {
