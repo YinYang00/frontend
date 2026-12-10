@@ -1,11 +1,5 @@
 import { formatOra } from '../../utils/oraRomania.js';
-
-// Starea se vede si in culoare, si in text, ca sa nu depinda doar de culoare.
-const STARI = {
-  Liber: { text: 'Liber', clase: 'bg-success-soft text-success' },
-  Ocupat: { text: 'Ocupat', clase: 'bg-red-50 text-red-800' },
-  Mentenanta: { text: 'Mentenanță', clase: 'bg-placeholder text-muted' },
-};
+import { STARI_SLOT } from '../../utils/stariSlot.js';
 
 /**
  * Textul cu locurile libere ale unui slot.
@@ -25,7 +19,7 @@ function formatLocuri(locuri) {
  * @param {import('react').ReactNode} [props.children] Actiunea pe slot.
  */
 function SlotItem({ slot, showLocuri, children }) {
-  const stare = STARI[slot.stare];
+  const stare = STARI_SLOT[slot.stare];
 
   return (
     <li className="card flex flex-wrap items-center justify-between gap-3 p-4">
