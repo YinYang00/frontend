@@ -50,8 +50,9 @@ export function formatZi(moment) {
 }
 
 /**
- * Ora unui moment din API, in ora Romaniei.
- * @param {string} moment ISO 8601, de exemplu `2026-11-20T08:00:00+02:00`.
+ * Ora unui moment, in ora Romaniei.
+ * @param {string | number} moment ISO 8601, de exemplu
+ *   `2026-11-20T08:00:00+02:00`, sau milisecunde.
  * @returns {string} De exemplu `08:00`.
  */
 export function formatOra(moment) {

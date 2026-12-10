@@ -20,7 +20,7 @@ npm run build     # build de productie in dist/
 npm run preview   # serveste dist/ pe http://localhost:5173
 ```
 
-Backend-ul acceptă cereri doar de la `http://localhost:5173` (`CORS_ORIGIN` din `.env`-ul lui), de aceea atât `dev`, cât și `preview` pornesc pe acest port. Deschide aplicația la `localhost`, nu la `127.0.0.1`: pentru CORS sunt origini diferite. Dacă portul e ocupat (de exemplu `dev` și `preview` pornite în același timp), comanda se oprește cu eroare în loc să treacă pe alt port. Dacă backend-ul rulează pe altă adresă, copiază `.env.example` în `.env.local` și schimbă `VITE_API_URL`, apoi repornește `npm run dev` sau refă `npm run build`.
+Backend-ul acceptă cereri doar de la `http://localhost:5173` (`CORS_ORIGIN` din `.env`-ul lui), de aceea atât `dev`, cât și `preview` pornesc pe acest port. Deschide aplicația la `localhost`, nu la `127.0.0.1`: pentru CORS sunt origini diferite. Dacă portul e ocupat (de exemplu `dev` și `preview` pornite în același timp), comanda se oprește cu eroare în loc să treacă pe alt port. Dacă backend-ul rulează pe altă adresă, copiază `.env.example` în `.env.local` și schimbă `VITE_API_URL`, apoi repornește `npm run dev` sau refă `npm run build`. La fel, dacă backend-ul are altă fereastră de check-in (`CHECK_IN_MINUTE_INAINTE`, `CHECK_IN_MINUTE_DUPA`), pune aceleași valori în `VITE_CHECK_IN_MINUTE_INAINTE` și `VITE_CHECK_IN_MINUTE_DUPA`: API-ul nu trimite fereastra, iar butonul „Check-in” e activ doar în ea.
 
 Utilizatorii de demo creați de `npm run setup` în backend:
 

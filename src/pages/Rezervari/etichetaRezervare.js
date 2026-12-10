@@ -24,6 +24,21 @@ export function isViitoare(rezervare, acum) {
 }
 
 /**
+ * Daca rezervarea asteapta check-in-ul: e Confirmata, iar slotul ei nu s-a
+ * terminat (e viitor sau in desfasurare). Pagina rezervarii arata atunci
+ * codul QR si butonul "Check-in".
+ * @param {object} rezervare
+ * @param {number} acum Momentul de acum, in milisecunde.
+ * @returns {boolean}
+ */
+export function isAsteaptaCheckIn(rezervare, acum) {
+  return (
+    rezervare.stare_rezervare === 'Confirmata' &&
+    acum < Date.parse(rezervare.slot.ora_sfarsit)
+  );
+}
+
+/**
  * Daca rezervarea se mai poate anula: e activa si slotul ei nu a inceput.
  * @param {object} rezervare
  * @param {number} acum Momentul de acum, in milisecunde.

@@ -40,3 +40,16 @@ export async function cancelRezervare(idRezervare) {
   const { data } = await httpClient.post(`/rezervari/${idRezervare}/anulare`);
   return data;
 }
+
+/**
+ * POST /rezervari/{id_rezervare}/check-in
+ * @param {number} idRezervare
+ * @param {string} codQr Codul QR al rezervarii.
+ * @returns {Promise<object>} Rezervarea, in starea `PrezentaConfirmata`.
+ */
+export async function checkInRezervare(idRezervare, codQr) {
+  const { data } = await httpClient.post(`/rezervari/${idRezervare}/check-in`, {
+    cod_qr: codQr,
+  });
+  return data;
+}
