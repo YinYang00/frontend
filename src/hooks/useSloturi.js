@@ -3,7 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { ascultaEvenimentele } from '../api/evenimenteApi.js';
-import { createSloturi, getSloturi } from '../api/facilitatiApi.js';
+import {
+  createSloturi,
+  getSloturi,
+  getSloturiInterval,
+} from '../api/facilitatiApi.js';
 import { updateStareSlot } from '../api/sloturiApi.js';
 import { getDataRomania } from '../utils/oraRomania.js';
 
@@ -23,6 +27,22 @@ export function useSloturi(idFacilitate, zi, { enabled = true } = {}) {
     queryKey: [...SLOTURI_KEY, idFacilitate, zi],
     queryFn: () => getSloturi(idFacilitate, zi),
     enabled,
+  });
+}
+
+/**
+ * Sloturile unei facilitati dintr-un interval de zile, pentru vederile pe
+ * saptamana si pe luna. Cheia incepe tot cu SLOTURI_KEY si facilitatea, ca
+ * evenimentele in timp real sa o reincarce.
+ * @param {number} idFacilitate
+ * @param {string} deLa Prima zi, `AAAA-LL-ZZ`.
+ * @param {string} panaLa Ultima zi (inclusa), `AAAA-LL-ZZ`.
+ * @returns {import('@tanstack/react-query').UseQueryResult<object[]>}
+ */
+export function useSloturiInterval(idFacilitate, deLa, panaLa) {
+  return useQuery({
+    queryKey: [...SLOTURI_KEY, idFacilitate, deLa, panaLa],
+    queryFn: () => getSloturiInterval(idFacilitate, deLa, panaLa),
   });
 }
 

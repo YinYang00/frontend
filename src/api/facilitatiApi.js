@@ -36,6 +36,21 @@ export async function getSloturi(id, zi) {
 }
 
 /**
+ * GET /facilitati/:id_facilitate/sloturi?de_la=AAAA-LL-ZZ&pana_la=AAAA-LL-ZZ
+ * @param {number | string} id
+ * @param {string} deLa Prima zi, `AAAA-LL-ZZ`, in ora Romaniei.
+ * @param {string} panaLa Ultima zi (inclusa); cel mult 31 de zile si cel
+ *   mult pana la capatul ferestrei de rezervare.
+ * @returns {Promise<object[]>} Sloturile tuturor zilelor, ordonate.
+ */
+export async function getSloturiInterval(id, deLa, panaLa) {
+  const { data } = await httpClient.get(`${RESOURCE}/${id}/sloturi`, {
+    params: { de_la: deLa, pana_la: panaLa },
+  });
+  return data;
+}
+
+/**
  * POST /facilitati/:id_facilitate/sloturi
  * @param {number | string} id
  * @param {object} program Programul zilei: `data` (`AAAA-LL-ZZ`),

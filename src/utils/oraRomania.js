@@ -26,6 +26,13 @@ const FORMATTER_ZI_LUNA = new Intl.DateTimeFormat(LIMBA, {
   month: 'short',
 });
 
+const FORMATTER_DATA_LUNGA = new Intl.DateTimeFormat(LIMBA, {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
 const FORMATTER_ORA = new Intl.DateTimeFormat(LIMBA, {
   timeZone: FUS_ORAR,
   hour: '2-digit',
@@ -47,6 +54,15 @@ const FORMATTER_ZI_LUNGA = new Intl.DateTimeFormat(LIMBA, {
  */
 export function formatZi(moment) {
   return FORMATTER_ZI_LUNGA.format(new Date(moment));
+}
+
+/**
+ * O data calendaristica, ca text.
+ * @param {string} data `AAAA-LL-ZZ`.
+ * @returns {string} De exemplu `marți, 24 noiembrie`.
+ */
+export function formatData(data) {
+  return FORMATTER_DATA_LUNGA.format(new Date(`${data}T00:00:00Z`));
 }
 
 /**
@@ -108,4 +124,82 @@ export function getZileBanda() {
       ziLuna: FORMATTER_ZI_LUNA.format(moment),
     };
   });
+}
+
+const FORMATTER_LUNA = new Intl.DateTimeFormat(LIMBA, {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+});
+const ZILE_IN_SAPTAMANA = 7;
+
+/**
+ * Luna si anul unei date, ca text.
+ * @param {string} data `AAAA-LL-ZZ` (ziua nu conteaza).
+ * @returns {string} De exemplu `noiembrie 2026`.
+ */
+export function formatLuna(data) {
+  return FORMATTER_LUNA.format(new Date(`${data.slice(0, 7)}-01T00:00:00Z`));
+}
+
+/**
+ * Saptamanile lunii unei date, de luni pana duminica, pentru grila lunii.
+ * @param {string} data `AAAA-LL-ZZ` (ziua nu conteaza).
+ * @returns {{data: string, isInLuna: boolean}[][]} Cate 7 zile; primele si
+ *   ultimele pot fi din lunile vecine, ca grila sa inceapa luni si sa se
+ *   termine duminica.
+ */
+export function getSaptamaniLuna(data) {
+  const [an, luna] = data.split('-').map(Number);
+  const zileInLuna = new Date(Date.UTC(an, luna, 0)).getUTCDate();
+  // getUTCDay da 0 duminica; luni trebuie sa fie prima coloana.
+  const golInceput = (new Date(Date.UTC(an, luna - 1, 1)).getUTCDay() + 6) % 7;
+  const numarSaptamani = Math.ceil(
+    (golInceput + zileInLuna) / ZILE_IN_SAPTAMANA,
+  );
+  return Array.from({ length: numarSaptamani }, (_, saptamana) =>
+    Array.from({ length: ZILE_IN_SAPTAMANA }, (_, zi) => {
+      const moment = new Date(
+        Date.UTC(
+          an,
+          luna - 1,
+          1 - golInceput + saptamana * ZILE_IN_SAPTAMANA + zi,
+        ),
+      );
+      return {
+        data: moment.toISOString().slice(0, 10),
+        isInLuna: moment.getUTCMonth() === luna - 1,
+      };
+    }),
+  );
+}
+
+/**
+ * Saptamana calendaristica a unei date, de luni pana duminica.
+ * @param {string} data `AAAA-LL-ZZ`.
+ * @returns {string[]} Cele 7 date `AAAA-LL-ZZ`.
+ */
+export function getZileSaptamana(data) {
+  const [an, luna, zi] = data.split('-').map(Number);
+  // getUTCDay da 0 duminica; saptamana incepe luni.
+  const dinLuni = (new Date(Date.UTC(an, luna - 1, zi)).getUTCDay() + 6) % 7;
+  return Array.from({ length: ZILE_IN_SAPTAMANA }, (_, index) =>
+    new Date(Date.UTC(an, luna - 1, zi - dinLuni + index))
+      .toISOString()
+      .slice(0, 10),
+  );
+}
+
+/**
+ * Sloturile grupate pe zilele in care incep, in ora Romaniei.
+ * @param {object[]} sloturi Sloturile din API, ordonate.
+ * @returns {Map<string, object[]>} Data `AAAA-LL-ZZ` → sloturile ei.
+ */
+export function grupeazaPeZile(sloturi) {
+  const zile = new Map();
+  for (const slot of sloturi) {
+    const data = getDataRomania(slot.ora_inceput);
+    zile.set(data, [...(zile.get(data) ?? []), slot]);
+  }
+  return zile;
 }
