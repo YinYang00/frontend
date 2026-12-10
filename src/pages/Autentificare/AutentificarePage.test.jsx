@@ -53,6 +53,7 @@ function renderAplicatia(ruta) {
             <Route path="/" element={<p>Pagina principală</p>} />
             <Route path="/autentificare" element={<AutentificarePage />} />
             <Route path="/rezervari" element={<RezervariStub />} />
+            <Route path="/admin/facilitati" element={<p>Pagina de admin</p>} />
           </Routes>
         </SesiuneProvider>
       </MemoryRouter>
@@ -130,6 +131,31 @@ describe('AutentificarePage', () => {
       await screen.findByText('Pagina rezervărilor pentru 2026-11-24'),
     ).toBeInTheDocument();
   });
+
+  // Sesiunea unui administrator a expirat pe o pagina de admin, apoi se
+  // autentifica altcineva pe acelasi browser.
+  it.each([
+    ['/admin/facilitati', 'Utilizator', 'Pagina principală'],
+    // Rutele se potrivesc fara sa conteze literele mari.
+    ['/Admin/facilitati', 'Utilizator', 'Pagina principală'],
+    ['/admin/facilitati', 'Administrator', 'Pagina de admin'],
+  ])(
+    'dupa ce sesiunea expira pe %s, rolul %s ajunge pe %s',
+    async (dela, rol, pagina) => {
+      vi.mocked(loginUtilizator).mockResolvedValue({
+        token: 'abc.def.ghi',
+        utilizator: { ...ANA, rol },
+      });
+      const user = renderAplicatia({
+        pathname: '/autentificare',
+        state: { dela },
+      });
+
+      await autentifica(user, { email: ANA.email, parola: 'parola123' });
+
+      expect(await screen.findByText(pagina)).toBeInTheDocument();
+    },
+  );
 
   it('dupa login arata numele si categoria in antet', async () => {
     vi.mocked(loginUtilizator).mockResolvedValue({
