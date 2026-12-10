@@ -16,6 +16,13 @@ vi.mock('./api/facilitatiApi.js', () => ({
   updateFacilitate: vi.fn(),
   deleteFacilitate: vi.fn(),
 }));
+vi.mock('./api/setariPenalizariApi.js', () => ({
+  getSetariPenalizari: vi.fn(async () => ({
+    termen_anulare_ore: 24,
+    prag_penalizari: 3,
+    durata_restrictie_zile: 7,
+  })),
+}));
 
 const ANA = {
   id_utilizator: 1,

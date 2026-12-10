@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { salveazaToken } from '../../api/httpClient.js';
 import { cancelRezervare, getRezervari } from '../../api/rezervariApi.js';
+import { getSetariPenalizari } from '../../api/setariPenalizariApi.js';
 import { getProfil } from '../../api/utilizatoriApi.js';
 import { renderAplicatia } from '../../test/renderAplicatia.jsx';
 
@@ -14,11 +15,20 @@ vi.mock('../../api/rezervariApi.js', () => ({
   cancelRezervare: vi.fn(),
 }));
 vi.mock('../../api/utilizatoriApi.js', () => ({ getProfil: vi.fn() }));
+vi.mock('../../api/setariPenalizariApi.js', () => ({
+  getSetariPenalizari: vi.fn(),
+}));
 vi.mock('../../api/listaAsteptareApi.js', () => ({
   getInscrieri: vi.fn().mockResolvedValue([]),
 }));
 
 const ACUM = new Date('2026-11-20T12:00:00+02:00');
+
+const SETARI = {
+  termen_anulare_ore: 24,
+  prag_penalizari: 3,
+  durata_restrictie_zile: 7,
+};
 
 const ANA = {
   id_utilizator: 1,
@@ -74,6 +84,7 @@ describe('RezervariPage', () => {
     vi.mocked(getProfil).mockResolvedValue(ANA);
     vi.mocked(getRezervari).mockReset();
     vi.mocked(cancelRezervare).mockReset();
+    vi.mocked(getSetariPenalizari).mockResolvedValue(SETARI);
   });
 
   afterEach(() => {

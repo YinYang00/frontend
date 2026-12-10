@@ -8,6 +8,8 @@
  * @param {() => void} props.onCancel
  * @param {string} [props.textConfirmare] Textul butonului de confirmare.
  * @param {string} [props.textInCurs] Textul lui cat timp cererea e in curs.
+ * @param {string | null} [props.avertizare] Consecinta actiunii, aratata
+ *   sub mesaj.
  */
 export default function ConfirmDialog({
   titlu,
@@ -17,6 +19,7 @@ export default function ConfirmDialog({
   onCancel,
   textConfirmare = 'Șterge',
   textInCurs = 'Se șterge…',
+  avertizare = null,
 }) {
   return (
     <div className="fixed inset-0 z-10 flex items-end justify-center bg-ink/40 p-4 sm:items-center">
@@ -24,7 +27,9 @@ export default function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-titlu"
-        aria-describedby="confirm-mesaj"
+        aria-describedby={
+          avertizare ? 'confirm-mesaj confirm-avertizare' : 'confirm-mesaj'
+        }
         className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
       >
         <h2 id="confirm-titlu" className="text-lg font-semibold text-ink">
@@ -33,6 +38,14 @@ export default function ConfirmDialog({
         <p id="confirm-mesaj" className="mt-2 text-sm text-muted">
           {mesaj}
         </p>
+        {avertizare && (
+          <p
+            id="confirm-avertizare"
+            className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+          >
+            {avertizare}
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-3">
           <button type="button" className="btn btn-secundar" onClick={onCancel}>
             Renunță

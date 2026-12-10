@@ -21,6 +21,14 @@ vi.mock('../../api/facilitatiApi.js', () => ({
   updateImagineFacilitate: vi.fn(),
 }));
 vi.mock('../../api/utilizatoriApi.js', () => ({ getProfil: vi.fn() }));
+vi.mock('../../api/setariPenalizariApi.js', () => ({
+  getSetariPenalizari: vi.fn(async () => ({
+    termen_anulare_ore: 24,
+    prag_penalizari: 3,
+    durata_restrictie_zile: 7,
+  })),
+  updateSetariPenalizari: vi.fn(),
+}));
 
 const BAZIN = {
   id_facilitate: 7,

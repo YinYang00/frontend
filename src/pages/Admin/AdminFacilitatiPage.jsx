@@ -12,6 +12,8 @@ import {
 import FacilitateEditor from '../Facilitati/FacilitateEditor.jsx';
 import FacilitatiList from '../Facilitati/FacilitatiList.jsx';
 
+import PoliticaAnulare from './PoliticaAnulare.jsx';
+
 const FORMULAR_NOU = 'nou';
 
 /**
@@ -150,6 +152,8 @@ export default function AdminFacilitatiPage() {
           />
         )}
       />
+
+      <PoliticaAnulare />
 
       {deSters && (
         <ConfirmDialog
