@@ -36,6 +36,28 @@ const CAMPURI = [
 ];
 
 /**
+ * Rezultatul generarii. Serverul sare peste sloturile care exista deja sau
+ * care s-ar suprapune cu unele existente, deci o lista goala inseamna ca
+ * intervalul avea deja sloturi, nu ca generarea a esuat.
+ * @param {object} props
+ * @param {object[]} props.sloturi Sloturile create.
+ */
+function RezultatGenerare({ sloturi }) {
+  if (sloturi.length === 0) {
+    return (
+      <StatusMessage varianta="info">
+        Nu s-a creat niciun slot: sloturile pentru intervalul ales existau deja.
+      </StatusMessage>
+    );
+  }
+  return (
+    <StatusMessage varianta="succes">
+      {sloturi.length} sloturi create
+    </StatusMessage>
+  );
+}
+
+/**
  * Sectiunea de generare a sloturilor unei zile, pe pagina de administrare a
  * facilitatii.
  * @param {object} props
@@ -70,11 +92,7 @@ export default function GenerareSloturi({ idFacilitate }) {
           {getErrorMessage(generare.error)}
         </StatusMessage>
       )}
-      {generare.isSuccess && (
-        <StatusMessage varianta="succes">
-          {generare.data.length} sloturi create
-        </StatusMessage>
-      )}
+      {generare.isSuccess && <RezultatGenerare sloturi={generare.data} />}
       <form
         noValidate
         onSubmit={(event) => {
