@@ -171,7 +171,7 @@ describe('GenerareSloturi', () => {
     );
   });
 
-  it('spune 0 sloturi create cand toate existau deja', async () => {
+  it('spune ca sloturile existau deja cand nu s-a creat niciunul', async () => {
     vi.mocked(createSloturi).mockResolvedValue([]);
     const user = await deschideGenerarea();
 
@@ -179,7 +179,7 @@ describe('GenerareSloturi', () => {
     await user.click(screen.getByRole('button', { name: 'Generează sloturi' }));
 
     expect(await sectiune().findByRole('status')).toHaveTextContent(
-      '0 sloturi create',
+      'Nu s-a creat niciun slot: sloturile pentru intervalul ales existau deja.',
     );
   });
 
