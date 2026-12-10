@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   cancelRezervare,
+  checkInRezervare,
   createRezervare,
   getRezervare,
   getRezervari,
@@ -64,5 +65,25 @@ export function useCancelRezervare() {
         queryClient.invalidateQueries({ queryKey: REZERVARI_KEY }),
         queryClient.invalidateQueries({ queryKey: SLOTURI_KEY }),
       ]),
+  });
+}
+
+/**
+ * Confirma prezenta la o rezervare; primeste rezervarea, cu `id_rezervare` si
+ * `cod_qr`. Raspunsul intra direct in cache-ul rezervarii, ca pagina sa nu
+ * mai arate codul pana la reincarcare; rezervarile se reincarca si dupa
+ * succes, si dupa refuz (409): starea afisata s-ar putea sa nu mai fie cea
+ * reala.
+ * @param {number | string} idRezervare Id-ul folosit de useRezervare.
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useCheckInRezervare(idRezervare) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id_rezervare: id, cod_qr: codQr }) =>
+      checkInRezervare(id, codQr),
+    onSuccess: (rezervare) =>
+      queryClient.setQueryData([...REZERVARI_KEY, idRezervare], rezervare),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: REZERVARI_KEY }),
   });
 }

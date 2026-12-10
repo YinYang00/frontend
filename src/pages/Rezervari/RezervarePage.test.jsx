@@ -211,4 +211,63 @@ describe('RezervarePage', () => {
       screen.queryByRole('button', { name: 'Anulează' }),
     ).not.toBeInTheDocument();
   });
+
+  describe('codul QR', () => {
+    it('arata codul QR al unei rezervari confirmate viitoare', async () => {
+      vi.mocked(getRezervare).mockResolvedValue(REZERVARE);
+
+      renderAplicatia('/rezervari/7', RUTE);
+
+      expect(
+        await screen.findByRole('img', { name: 'Codul QR al rezervării' }),
+      ).toBeInTheDocument();
+    });
+
+    it('arata codul QR si in timpul slotului', async () => {
+      vi.mocked(getRezervare).mockResolvedValue({
+        ...REZERVARE,
+        slot: {
+          ...REZERVARE.slot,
+          ora_inceput: '2026-11-20T11:30:00+02:00',
+          ora_sfarsit: '2026-11-20T12:30:00+02:00',
+        },
+      });
+
+      renderAplicatia('/rezervari/7', RUTE);
+
+      expect(
+        await screen.findByRole('img', { name: 'Codul QR al rezervării' }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      ['anulata', { stare_rezervare: 'Anulata' }],
+      ['neonorata', { stare_rezervare: 'Neonorata' }],
+      ['cu prezenta confirmata', { stare_rezervare: 'PrezentaConfirmata' }],
+      [
+        'finalizata',
+        {
+          slot: {
+            ...REZERVARE.slot,
+            ora_inceput: '2026-11-20T10:00:00+02:00',
+            ora_sfarsit: '2026-11-20T11:00:00+02:00',
+          },
+        },
+      ],
+    ])('nu arata codul QR la o rezervare %s', async (_caz, schimbare) => {
+      vi.mocked(getRezervare).mockResolvedValue({
+        ...REZERVARE,
+        ...schimbare,
+      });
+
+      renderAplicatia('/rezervari/7', RUTE);
+
+      expect(
+        await screen.findByRole('heading', { name: 'Teren tenis' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('img', { name: 'Codul QR al rezervării' }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });
