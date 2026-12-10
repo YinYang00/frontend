@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getErrorMessage } from '../../api/httpClient.js';
 import StatusMessage from '../../components/StatusMessage.jsx';
 import { useAutentificare } from '../../hooks/useAuth.js';
+import { isPaginaPermisa } from '../../utils/accesPagina.js';
 import { zodResolver } from '../../utils/zodResolver.js';
 
 // Doar formatul adresei: daca e-mailul nu are cont, raspunsul serverului e
@@ -34,7 +35,8 @@ const CAMPURI = [
 
 /**
  * Pagina de autentificare. Dupa succes intoarce utilizatorul pe pagina de la
- * care a fost trimis aici (`state.dela`), altfel pe pagina principala.
+ * care a fost trimis aici (`state.dela`), daca are acces la ea, altfel pe
+ * pagina principala.
  * E-mailul vine completat dupa inregistrare (`state.email`).
  */
 export default function AutentificarePage() {
@@ -50,9 +52,17 @@ export default function AutentificarePage() {
     defaultValues: { email: state?.email ?? '', parola: '' },
   });
 
+  // Pagina de dinainte poate fi a altui utilizator, de exemplu o pagina de
+  // admin pe care a expirat sesiunea administratorului: se revine pe ea doar
+  // daca noul utilizator are acces.
   const onSubmit = (date) =>
     autentificare.mutate(date, {
-      onSuccess: () => navigate(state?.dela ?? '/', { replace: true }),
+      onSuccess: ({ utilizator }) => {
+        const dela = state?.dela;
+        const destinatie =
+          dela && isPaginaPermisa(dela, utilizator.rol) ? dela : '/';
+        navigate(destinatie, { replace: true });
+      },
     });
 
   return (
