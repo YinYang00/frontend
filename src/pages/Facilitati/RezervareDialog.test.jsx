@@ -286,4 +286,24 @@ describe('Rezervarea unui slot', () => {
       screen.getByRole('button', { name: 'Rezervă locul' }),
     ).toBeDisabled();
   });
+
+  it('arata utilizatorului restrictionat pana cand nu poate rezerva', async () => {
+    vi.mocked(createRezervare).mockRejectedValue({
+      response: {
+        status: 403,
+        data: {
+          cod: 'RESTRICTIE_REZERVARE',
+          mesaj:
+            'Nu poti face rezervari pana la 1 decembrie 2026, 10:00: ai atins pragul de anulari tardive si rezervari neonorate.',
+        },
+      },
+    });
+    const user = await deschideDialogul();
+
+    await user.click(screen.getByRole('button', { name: 'Rezervă locul' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nu poti face rezervari pana la 1 decembrie 2026, 10:00',
+    );
+  });
 });

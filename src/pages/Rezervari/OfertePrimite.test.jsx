@@ -133,6 +133,33 @@ describe('RezervariPage, ofertele primite', () => {
     expect(getInscrieri).toHaveBeenCalledTimes(2);
   });
 
+  it('la acceptarea ofertei arata utilizatorului restrictionat data de final', async () => {
+    vi.mocked(getInscrieri).mockResolvedValue([
+      cuOferta(
+        inscriere(1, 3, '2026-11-20T18:00:00+02:00', 1),
+        '2026-11-20T12:45:00+02:00',
+      ),
+    ]);
+    vi.mocked(acceptOferta).mockRejectedValue({
+      response: {
+        status: 403,
+        data: {
+          cod: 'RESTRICTIE_REZERVARE',
+          mesaj:
+            'Nu poti face rezervari pana la 1 decembrie 2026, 10:00: ai atins pragul de anulari tardive si rezervari neonorate.',
+        },
+      },
+    });
+
+    const user = renderAplicatia('/rezervari', RUTE);
+
+    await user.click(await screen.findByRole('button', { name: 'Acceptă' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nu poti face rezervari pana la 1 decembrie 2026, 10:00',
+    );
+  });
+
   it('arata oferta noua primita pe fluxul de evenimente', async () => {
     const fara = inscriere(1, 3, '2026-11-20T18:00:00+02:00', 1);
     vi.mocked(getInscrieri)

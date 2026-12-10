@@ -169,6 +169,7 @@ function ListaRezervari() {
       {deAnulat && (
         <AnulareDialog
           rezervare={deAnulat}
+          acum={acum}
           anulare={anulare}
           onInchide={() => {
             setDeAnulat(null);

@@ -124,6 +124,7 @@ function AnulareRezervare({ rezervare, acum, onInchide }) {
       {showConfirmare && (
         <AnulareDialog
           rezervare={rezervare}
+          acum={acum}
           anulare={anulare}
           onInchide={() => {
             setShowConfirmare(false);
