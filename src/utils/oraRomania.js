@@ -203,3 +203,31 @@ export function grupeazaPeZile(sloturi) {
   }
   return zile;
 }
+
+/**
+ * Ziua aflata la `zile` zile dupa o data calendaristica (negativ: inainte).
+ * Se socoteste in UTC, unde o zi are mereu 24 de ore.
+ * @param {string} data `AAAA-LL-ZZ`.
+ * @param {number} zile
+ * @returns {string} `AAAA-LL-ZZ`.
+ */
+export function addZile(data, zile) {
+  const moment = new Date(`${data}T00:00:00Z`);
+  moment.setUTCDate(moment.getUTCDate() + zile);
+  return moment.toISOString().slice(0, 10);
+}
+
+/**
+ * Cate zile are perioada dintre doua date calendaristice, capete incluse.
+ * @param {string} deLa `AAAA-LL-ZZ`.
+ * @param {string} panaLa `AAAA-LL-ZZ`.
+ * @returns {number} De exemplu 1 pentru aceeasi zi.
+ */
+export function getZilePerioada(deLa, panaLa) {
+  const ziMs = 24 * 60 * 60 * 1000;
+  return (
+    (Date.parse(`${panaLa}T00:00:00Z`) - Date.parse(`${deLa}T00:00:00Z`)) /
+      ziMs +
+    1
+  );
+}
