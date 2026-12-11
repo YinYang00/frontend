@@ -7,12 +7,17 @@ let conexiuni = [];
  * Inlocuitorul lui EventSource, pus global din setup.js.
  */
 export class EventSourceFals extends EventTarget {
+  static CONNECTING = 0;
+  static OPEN = 1;
+  static CLOSED = 2;
+
   /**
    * @param {string} url
    */
   constructor(url) {
     super();
     this.url = url;
+    this.readyState = EventSourceFals.CONNECTING;
     conexiuni.push(this);
   }
 
@@ -20,6 +25,7 @@ export class EventSourceFals extends EventTarget {
    * Inchide conexiunea; nu mai primeste evenimente.
    */
   close() {
+    this.readyState = EventSourceFals.CLOSED;
     conexiuni = conexiuni.filter((conexiune) => conexiune !== this);
   }
 }
@@ -71,7 +77,10 @@ export function emiteNotificareNoua(date) {
  * Anunta ca browserul a stabilit (sau a refacut) conexiunea.
  */
 export function stabilesteConexiunea() {
-  conexiuni.forEach((conexiune) => conexiune.dispatchEvent(new Event('open')));
+  conexiuni.forEach((conexiune) => {
+    conexiune.readyState = EventSourceFals.OPEN;
+    conexiune.dispatchEvent(new Event('open'));
+  });
 }
 
 /**
