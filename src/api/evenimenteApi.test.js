@@ -5,6 +5,7 @@ import {
   emiteOfertaNoua,
   emiteSlotActualizat,
   getConexiuniDeschise,
+  respingeConexiunea,
   stabilesteConexiunea,
 } from '../test/eventSourceFals.js';
 
@@ -91,5 +92,32 @@ describe('ascultaEvenimentele', () => {
     const onConectare = vi.fn();
     asculta({ onConectare });
     expect(onConectare).toHaveBeenCalledOnce();
+  });
+
+  it('deschide alta conexiune dupa una respinsa de server', () => {
+    asculta({});
+    respingeConexiunea();
+
+    // Browserul nu reface o conexiune respinsa; noul ascultator nu ramane
+    // legat de ea.
+    const onSlotActualizat = vi.fn();
+    asculta({ onSlotActualizat });
+    expect(getConexiuniDeschise()).toHaveLength(1);
+    emiteSlotActualizat({ id_slot: 3 });
+    expect(onSlotActualizat).toHaveBeenCalledOnce();
+  });
+
+  it('anunta conectarea si ascultatorilor cu aceeasi functie', () => {
+    const onConectare = vi.fn();
+    const opresteSloturile = asculta({ onConectare });
+    asculta({ onConectare });
+
+    stabilesteConexiunea();
+    expect(onConectare).toHaveBeenCalledTimes(2);
+
+    // Plecarea unuia nu il opreste si pe celalalt.
+    opresteSloturile();
+    stabilesteConexiunea();
+    expect(onConectare).toHaveBeenCalledTimes(3);
   });
 });

@@ -32,11 +32,18 @@ export function ascultaEvenimentele({
   onOfertaNoua,
   onNotificareNoua,
 }) {
-  conexiune ??= new EventSource(`${API_BASE_URL}/evenimente`);
-  const sursa = conexiune;
+  // O conexiune respinsa de server ramane inchisa: browserul nu o reface.
+  if (!conexiune || conexiune.readyState === EventSource.CLOSED) {
+    conexiune = new EventSource(`${API_BASE_URL}/evenimente`);
+  }
+  // Oprirea scoate ascultatorii de pe conexiunea pe care i-a pus, chiar daca
+  // intre timp s-a deschis alta.
+  const conexiuneaAscultatorului = conexiune;
   numarAscultatori += 1;
 
-  const handlere = [['open', onConectare]];
+  // Fiecare ascultator primeste functii noi, ca addEventListener sa nu le
+  // contopeasca pe cele identice ale altor ascultatori.
+  const handlere = [['open', () => onConectare()]];
   const asculta = (tip, ascultator) => {
     if (ascultator) {
       handlere.push([tip, (event) => ascultator(JSON.parse(event.data))]);
@@ -45,8 +52,10 @@ export function ascultaEvenimentele({
   asculta('slot-actualizat', onSlotActualizat);
   asculta('oferta-noua', onOfertaNoua);
   asculta('notificare-noua', onNotificareNoua);
-  handlere.forEach(([tip, handler]) => sursa.addEventListener(tip, handler));
-  if (sursa.readyState === EventSource.OPEN) {
+  handlere.forEach(([tip, handler]) =>
+    conexiuneaAscultatorului.addEventListener(tip, handler),
+  );
+  if (conexiuneaAscultatorului.readyState === EventSource.OPEN) {
     onConectare();
   }
 
@@ -57,11 +66,11 @@ export function ascultaEvenimentele({
     }
     oprit = true;
     handlere.forEach(([tip, handler]) =>
-      sursa.removeEventListener(tip, handler),
+      conexiuneaAscultatorului.removeEventListener(tip, handler),
     );
     numarAscultatori -= 1;
     if (numarAscultatori === 0) {
-      sursa.close();
+      conexiune.close();
       conexiune = null;
     }
   };

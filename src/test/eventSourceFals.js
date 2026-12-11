@@ -84,6 +84,18 @@ export function stabilesteConexiunea() {
 }
 
 /**
+ * Anunta ca serverul a refuzat conexiunea (alt status decat 200): browserul o
+ * inchide si nu o mai reface.
+ */
+export function respingeConexiunea() {
+  conexiuni.forEach((conexiune) => {
+    conexiune.readyState = EventSourceFals.CLOSED;
+    conexiune.dispatchEvent(new Event('error'));
+  });
+  conexiuni = [];
+}
+
+/**
  * Uita conexiunile ramase deschise dupa un test.
  */
 export function reseteazaConexiunile() {
