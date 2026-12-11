@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getFacilitati } from '../../api/facilitatiApi.js';
 import { renderAplicatia } from '../../test/renderAplicatia.jsx';
 
-import AdminFacilitatiPage from './AdminFacilitatiPage.jsx';
+import AdminFacilitatiPage from '../Admin/AdminFacilitatiPage.jsx';
 
 vi.mock('../../api/facilitatiApi.js', () => ({
   getFacilitati: vi.fn(),

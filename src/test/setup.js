@@ -1,7 +1,8 @@
 // Adauga matcher-ele jest-dom (toBeInTheDocument etc.), pune EventSource-ul
-// fals, derularea si matchMedia inlocuite si curata DOM-ul dupa fiecare test. Antetul cere notificarile oricarui
-// utilizator autentificat, deci implicit serverul nu are notificari; testele
-// centrului de notificari isi dau propriul mock.
+// fals, derularea si matchMedia inlocuite si curata DOM-ul dupa fiecare test.
+// Antetul cere notificarile oricarui utilizator autentificat, deci implicit
+// serverul nu are notificari; testele centrului de notificari isi dau
+// propriul mock.
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';

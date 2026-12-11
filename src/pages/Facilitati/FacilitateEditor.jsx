@@ -50,7 +50,7 @@ export default function FacilitateEditor({
       <h2
         ref={titluRef}
         tabIndex={-1}
-        className="scroll-mt-4 text-lg font-semibold text-ink focus:outline-none"
+        className="scroll-mt-10 text-lg font-semibold text-ink"
       >
         {facilitate ? `Editează ${facilitate.denumire}` : 'Facilitate nouă'}
       </h2>
