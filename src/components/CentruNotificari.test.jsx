@@ -104,11 +104,16 @@ describe('CentruNotificari', () => {
       await screen.findByRole('button', { name: 'Notificări, 2 necitite' }),
     );
     const lista = screen.getByRole('list', { name: 'Notificări' });
+    // Starea fiecarei notificari se aude, nu doar se vede.
     expect(
       within(lista)
         .getAllByRole('listitem')
         .map((element) => within(element).getByRole('link').textContent),
-    ).toEqual([CONFIRMARE.mesaj, ANULARE.mesaj, VECHE.mesaj]);
+    ).toEqual([
+      `Necitită: ${CONFIRMARE.mesaj}`,
+      `Necitită: ${ANULARE.mesaj}`,
+      `Citită: ${VECHE.mesaj}`,
+    ]);
     const [primul, , ultimul] = within(lista).getAllByRole('listitem');
     expect(
       within(ultimul).queryByRole('button', { name: 'Marchează ca citită' }),
@@ -139,7 +144,9 @@ describe('CentruNotificari', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Notificări, 1 necitită' }),
     );
-    await user.click(screen.getByRole('link', { name: CONFIRMARE.mesaj }));
+    await user.click(
+      screen.getByRole('link', { name: `Necitită: ${CONFIRMARE.mesaj}` }),
+    );
 
     expect(screen.getByText('Lista rezervărilor')).toBeInTheDocument();
     expect(
@@ -159,6 +166,24 @@ describe('CentruNotificari', () => {
     ).toBeInTheDocument();
   });
 
+  it('o notificare noua se anunta cititorului de ecran', async () => {
+    await renderCuNotificari([ANULARE, VECHE]);
+    await screen.findByRole('button', { name: 'Notificări, 1 necitită' });
+    // La prima incarcare nu se anunta nimic.
+    expect(screen.queryByText(/Notificare nouă/)).not.toBeInTheDocument();
+
+    vi.mocked(getNotificari).mockResolvedValue([CONFIRMARE, ANULARE, VECHE]);
+    emiteNotificareNoua({ id_notificare: CONFIRMARE.id_notificare });
+
+    expect(
+      await screen.findByText(`Notificare nouă: ${CONFIRMARE.mesaj}`),
+    ).toBeInTheDocument();
+    const regiune = screen.getByText(
+      `Notificare nouă: ${CONFIRMARE.mesaj}`,
+    ).parentElement;
+    expect(regiune).toHaveAttribute('aria-live', 'polite');
+  });
+
   it('panoul se deschide si se inchide de la tastatura', async () => {
     const user = await renderCuNotificari([CONFIRMARE]);
     const clopotel = await screen.findByRole('button', {
@@ -170,7 +195,9 @@ describe('CentruNotificari', () => {
     await user.keyboard('{Enter}');
     expect(clopotel).toHaveAttribute('aria-expanded', 'true');
     await user.tab();
-    expect(screen.getByRole('link', { name: CONFIRMARE.mesaj })).toHaveFocus();
+    expect(
+      screen.getByRole('link', { name: `Necitită: ${CONFIRMARE.mesaj}` }),
+    ).toHaveFocus();
 
     await user.keyboard('{Escape}');
     expect(clopotel).toHaveAttribute('aria-expanded', 'false');

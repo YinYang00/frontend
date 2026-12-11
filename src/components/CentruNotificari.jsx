@@ -1,8 +1,7 @@
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient.js';
-import { useDeschisPeIntrare } from '../hooks/useDeschisPeIntrare.js';
 import {
   useMarkCitita,
   useNotificari,
@@ -23,6 +22,58 @@ function getEtichetaClopotel(necitite) {
     return 'Notificări';
   }
   return `Notificări, ${necitite} ${necitite === 1 ? 'necitită' : 'necitite'}`;
+}
+
+/**
+ * Textul pentru cititorul de ecran cand sosesc notificari necitite pe care
+ * lista de dinainte nu le avea; la prima incarcare nu se anunta nimic.
+ * @param {object[] | undefined} notificari Lista curenta.
+ * @returns {{text: string, nr: number}} `nr` creste la fiecare anunt, ca
+ *   acelasi text sa se anunte din nou.
+ */
+function useAnuntNotificariNoi(notificari) {
+  const [anterioare, setAnterioare] = useState(notificari);
+  const [anunt, setAnunt] = useState({ text: '', nr: 0 });
+  // Se compara in timpul randarii cu lista de dinainte, nu intr-un efect.
+  if (notificari !== anterioare) {
+    setAnterioare(notificari);
+    if (anterioare && notificari) {
+      const idsVechi = new Set(anterioare.map(({ id_notificare: id }) => id));
+      const noi = notificari.filter(
+        ({ id_notificare: id, citita }) => !citita && !idsVechi.has(id),
+      );
+      if (noi.length === 1) {
+        setAnunt({
+          text: `Notificare nouă: ${noi[0].mesaj}`,
+          nr: anunt.nr + 1,
+        });
+      } else if (noi.length > 1) {
+        setAnunt({ text: `${noi.length} notificări noi`, nr: anunt.nr + 1 });
+      }
+    }
+  }
+  return anunt;
+}
+
+/**
+ * Inchide panoul la un clic in afara elementului dat.
+ * @param {boolean} isDeschis
+ * @param {{current: HTMLElement | null}} containerRef Butonul si panoul.
+ * @param {() => void} onInchide
+ */
+function useInchidereLaClicInAfara(isDeschis, containerRef, onInchide) {
+  useEffect(() => {
+    if (!isDeschis) {
+      return undefined;
+    }
+    const handlePointerDown = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
+        onInchide();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isDeschis, containerRef, onInchide]);
 }
 
 /**
@@ -54,11 +105,12 @@ function NotificareItem({ notificare, onMarcheaza }) {
       {/* Notificarile nu au id-ul rezervarii, deci duc la lista lor. */}
       <Link
         ref={linkRef}
-        id={idMesaj}
         to="/rezervari"
         className={`text-sm text-ink hover:text-usv hover:underline ${citita ? '' : 'font-medium'}`}
       >
-        {mesaj}
+        {/* Starea se aude, nu doar se vede din fundal si din font. */}
+        <span className="sr-only">{citita ? 'Citită:' : 'Necitită:'}</span>{' '}
+        <span id={idMesaj}>{mesaj}</span>
       </Link>
       <div className="flex items-center justify-between gap-2">
         <time dateTime={dataTrimiterii} className="text-xs text-muted">
@@ -125,18 +177,37 @@ function ListaNotificari({ query, idTitlu }) {
 /**
  * Centrul de notificari din antet, pentru utilizatorul autentificat:
  * clopotelul cu numarul notificarilor necitite si panoul cu lista lor.
- * Lista se actualizeaza in timp real.
+ * Lista se actualizeaza in timp real, iar notificarile noi se anunta
+ * cititorului de ecran. Antetul tine starea panoului, ca sa nu fie deschis
+ * odata cu meniul.
+ * @param {object} props
+ * @param {boolean} props.isDeschis
+ * @param {() => void} props.onComuta Deschide sau inchide panoul.
+ * @param {() => void} props.onInchide Inchide panoul, la un clic in afara lui.
+ * @param {import('react').Ref<HTMLButtonElement>} props.butonRef Ref-ul
+ *   clopotelului, pe care revine focusul dupa Escape.
  */
-export default function CentruNotificari() {
+export default function CentruNotificari({
+  isDeschis,
+  onComuta,
+  onInchide,
+  butonRef,
+}) {
   const query = useNotificari();
   useNotificariInTimpReal();
   const necitite = (query.data ?? []).filter(({ citita }) => !citita).length;
-  const { isDeschis, comuta, butonRef } = useDeschisPeIntrare();
+  const anunt = useAnuntNotificariNoi(query.data);
+  const containerRef = useRef(null);
+  useInchidereLaClicInAfara(isDeschis, containerRef, onInchide);
   const idPanou = useId();
   const idTitlu = useId();
 
   return (
-    <div className="md:relative">
+    <div ref={containerRef} className="md:relative">
+      <p aria-live="polite" className="sr-only">
+        {/* Un element nou la fiecare anunt: acelasi text se citeste din nou. */}
+        <span key={anunt.nr}>{anunt.text}</span>
+      </p>
       <button
         ref={butonRef}
         type="button"
@@ -144,7 +215,7 @@ export default function CentruNotificari() {
         aria-label={getEtichetaClopotel(necitite)}
         aria-expanded={isDeschis}
         aria-controls={idPanou}
-        onClick={comuta}
+        onClick={onComuta}
       >
         <Icon nume="clopotel" />
         {necitite > 0 && (

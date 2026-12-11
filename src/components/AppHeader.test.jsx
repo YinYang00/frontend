@@ -118,4 +118,57 @@ describe('AppHeader', () => {
     expect(screen.getByText('Lista facilităților')).toBeInTheDocument();
     expect(buton).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('deschiderea notificarilor inchide meniul si invers', async () => {
+    const user = await renderAutentificat(ANA);
+    const meniu = screen.getByRole('button', { name: 'Meniu' });
+    const clopotel = screen.getByRole('button', { name: 'Notificări' });
+
+    await user.click(meniu);
+    await user.click(clopotel);
+    expect(clopotel).toHaveAttribute('aria-expanded', 'true');
+    expect(meniu).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(meniu);
+    expect(meniu).toHaveAttribute('aria-expanded', 'true');
+    expect(clopotel).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('Escape inchide doar panoul deschis si intoarce focusul pe butonul lui', async () => {
+    const user = await renderAutentificat(ANA);
+    const meniu = screen.getByRole('button', { name: 'Meniu' });
+    const clopotel = screen.getByRole('button', { name: 'Notificări' });
+
+    await user.click(clopotel);
+    await user.keyboard('{Escape}');
+
+    expect(clopotel).toHaveAttribute('aria-expanded', 'false');
+    expect(meniu).toHaveAttribute('aria-expanded', 'false');
+    expect(clopotel).toHaveFocus();
+  });
+
+  it('Escape inchide meniul si intoarce focusul pe butonul Meniu', async () => {
+    const user = await renderAutentificat(ANA);
+    const meniu = screen.getByRole('button', { name: 'Meniu' });
+    const clopotel = screen.getByRole('button', { name: 'Notificări' });
+
+    await user.click(meniu);
+    await user.keyboard('{Escape}');
+
+    expect(meniu).toHaveAttribute('aria-expanded', 'false');
+    expect(clopotel).toHaveAttribute('aria-expanded', 'false');
+    expect(meniu).toHaveFocus();
+  });
+
+  it('un clic in afara panoului de notificari il inchide', async () => {
+    const user = await renderAutentificat(ANA);
+    const clopotel = screen.getByRole('button', { name: 'Notificări' });
+
+    await user.click(clopotel);
+    await user.click(screen.getByRole('heading', { name: 'Notificări' }));
+    expect(clopotel).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(screen.getByText('Acasă'));
+    expect(clopotel).toHaveAttribute('aria-expanded', 'false');
+  });
 });
