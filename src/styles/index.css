@@ -49,6 +49,28 @@
     @apply rounded-xl border border-line bg-white;
   }
 
+  /* Tabelele de date (statisticile administratorului): randuri despartite
+     de o linie, capul de tabel estompat. */
+  .tabel {
+    @apply w-full text-left text-sm;
+  }
+
+  .tabel tr {
+    @apply border-b border-line;
+  }
+
+  .tabel :is(th, td) {
+    @apply py-2 pr-4 last:pr-0;
+  }
+
+  .tabel th {
+    @apply font-medium text-ink;
+  }
+
+  .tabel thead th {
+    @apply text-muted;
+  }
+
   /* Starea galbena a listei de asteptare. */
   .eticheta-asteptare {
     @apply rounded-md bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning;

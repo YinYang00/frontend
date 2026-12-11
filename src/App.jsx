@@ -6,6 +6,7 @@ import RutaProtejata from './components/RutaProtejata.jsx';
 import SesiuneProvider from './components/SesiuneProvider.jsx';
 import AdminFacilitatePage from './pages/Admin/AdminFacilitatePage.jsx';
 import AdminFacilitatiPage from './pages/Admin/AdminFacilitatiPage.jsx';
+import AdminStatisticiPage from './pages/Admin/AdminStatisticiPage.jsx';
 import AutentificarePage from './pages/Autentificare/AutentificarePage.jsx';
 import FacilitatePage from './pages/Facilitati/FacilitatePage.jsx';
 import FacilitatiPage from './pages/Facilitati/FacilitatiPage.jsx';
@@ -41,6 +42,10 @@ export default function App() {
                 <Route
                   path="/admin/facilitati/:id"
                   element={<AdminFacilitatePage />}
+                />
+                <Route
+                  path="/admin/statistici"
+                  element={<AdminStatisticiPage />}
                 />
               </Route>
             </Routes>
