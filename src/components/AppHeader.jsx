@@ -134,7 +134,8 @@ export default function AppHeader() {
   const { stare, utilizator } = useSesiune();
   // Cat se incarca profilul se stie doar ca exista un cont, nu si rolul lui.
   const rol = stare === 'guest' ? GUEST : (utilizator?.rol ?? 'Utilizator');
-  const { isDeschis, comuta, butonRef } = useDeschisPeIntrare();
+  const { deschis, comuta, inchide, getButonRef } = useDeschisPeIntrare();
+  const isMeniuDeschis = deschis === 'meniu';
   const idMeniu = useId();
 
   return (
@@ -146,16 +147,23 @@ export default function AppHeader() {
         {/* Clopotelul ramane vizibil si cand meniul e strans pe telefon; pe
             ecran lat trece dupa meniu. */}
         <div className="flex items-center gap-2 md:order-last">
-          {stare !== 'guest' && <CentruNotificari />}
+          {stare !== 'guest' && (
+            <CentruNotificari
+              isDeschis={deschis === 'notificari'}
+              onComuta={() => comuta('notificari')}
+              onInchide={inchide}
+              butonRef={getButonRef('notificari')}
+            />
+          )}
           <button
-            ref={butonRef}
+            ref={getButonRef('meniu')}
             type="button"
             className="btn btn-secundar px-2.5 sm:px-4 md:hidden"
-            aria-expanded={isDeschis}
+            aria-expanded={isMeniuDeschis}
             aria-controls={idMeniu}
-            onClick={comuta}
+            onClick={() => comuta('meniu')}
           >
-            <Icon nume={isDeschis ? 'inchidere' : 'meniu'} />
+            <Icon nume={isMeniuDeschis ? 'inchidere' : 'meniu'} />
             {/* Pe telefon textul ar impinge butoanele pe al doilea rand. */}
             <span className="sr-only sm:not-sr-only">Meniu</span>
           </button>
@@ -163,7 +171,7 @@ export default function AppHeader() {
         <nav
           id={idMeniu}
           aria-label="Meniu principal"
-          className={`${isDeschis ? 'flex' : 'hidden'} w-full flex-col gap-4 border-t border-line pt-3 pb-1 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between md:border-t-0 md:p-0`}
+          className={`${isMeniuDeschis ? 'flex' : 'hidden'} w-full flex-col gap-4 border-t border-line pt-3 pb-1 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between md:border-t-0 md:p-0`}
         >
           <ListaPagini rol={rol} />
           <ZonaUtilizator />
