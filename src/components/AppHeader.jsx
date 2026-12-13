@@ -30,6 +30,11 @@ const PAGINI = [
     label: 'Administrare',
     vizibilPentru: ['Administrator'],
   },
+  {
+    to: '/admin/statistici',
+    label: 'Statistici',
+    vizibilPentru: ['Administrator'],
+  },
 ];
 
 /**
