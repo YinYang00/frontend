@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { Route } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getFacilitate, getSloturi } from '../../api/facilitatiApi.js';
 import { updateStareSlot } from '../../api/sloturiApi.js';
@@ -35,6 +35,10 @@ describe('MentenantaSloturi', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Slotul e in viitor fata de ceasul testului: un slot inceput se
+    // afiseaza „Inceput”, nu „Liber” (YT-120).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-24T08:00:00Z'));
     vi.mocked(getFacilitate).mockResolvedValue({
       id_facilitate: 7,
       denumire: 'Bazin olimpic',
@@ -44,6 +48,10 @@ describe('MentenantaSloturi', () => {
     });
     vi.mocked(getSloturi).mockReset().mockResolvedValue([SLOT]);
     vi.mocked(updateStareSlot).mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('blocheaza slotul dupa confirmarea avertismentului', async () => {

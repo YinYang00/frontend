@@ -11,6 +11,7 @@ import {
 import { useSesiune } from '../../hooks/useSesiune.js';
 import { getAdresaImagine } from '../../utils/imagineFacilitate.js';
 import { formatOra } from '../../utils/oraRomania.js';
+import { isSlotInceput } from '../../utils/stariSlot.js';
 
 import CalendarSloturi from './CalendarSloturi.jsx';
 import RezervareDialog from './RezervareDialog.jsx';
@@ -67,6 +68,10 @@ function AntetFacilitate({ facilitate }) {
  */
 function ActiuneSlot({ slot, inscriere, onRezerva, onInscrie, isPending }) {
   const interval = `${formatOra(slot.ora_inceput)} – ${formatOra(slot.ora_sfarsit)}`;
+  // Un slot inceput nu mai primeste rezervari sau inscrieri (YT-120).
+  if (isSlotInceput(slot)) {
+    return null;
+  }
   if (slot.stare === 'Liber') {
     return (
       <button

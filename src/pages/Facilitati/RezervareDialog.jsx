@@ -9,15 +9,32 @@ import { formatOra, formatZi } from '../../utils/oraRomania.js';
 
 const HTTP_NOT_FOUND = 404;
 const MESAJ_OCUPAT = 'Slotul tocmai a fost ocupat';
+// Serverul refuza cu SLOT_OCUPAT si slotul inceput sau blocat pentru
+// mentenanta; doar acest mesaj inseamna ca nu mai sunt locuri (YT-120).
+const MESAJ_SERVER_FARA_LOCURI = 'Slotul nu mai are locuri libere.';
+
+/**
+ * Daca serverul a refuzat rezervarea pentru ca slotul nu mai primeste
+ * rezervari (fara locuri, inceput sau in mentenanta).
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+function isRefuzSlotOcupat(error) {
+  return error?.response?.data?.cod === 'SLOT_OCUPAT';
+}
 
 /**
  * Mesajul unei rezervari refuzate. Pentru slotul ocupat intre timp sau sters
- * textul e al interfetei; restul refuzurilor au mesajul serverului.
+ * textul e al interfetei; restul refuzurilor, inclusiv slotul inceput sau in
+ * mentenanta, au mesajul serverului.
  * @param {unknown} error
  * @returns {string}
  */
 function getMesajRefuz(error) {
-  if (error?.response?.data?.cod === 'SLOT_OCUPAT') {
+  if (
+    isRefuzSlotOcupat(error) &&
+    error.response.data.mesaj === MESAJ_SERVER_FARA_LOCURI
+  ) {
     return MESAJ_OCUPAT;
   }
   if (error?.response?.status === HTTP_NOT_FOUND) {
@@ -56,10 +73,12 @@ function DetaliiSlot({ facilitate, slot }) {
  */
 function RezultatRezervare({ rezervare, isOcupat }) {
   const refuz = rezervare.isError ? getMesajRefuz(rezervare.error) : null;
+  // Un refuz SLOT_OCUPAT spune deja de ce slotul nu se poate rezerva.
+  const isRefuzSlot = isRefuzSlotOcupat(rezervare.error);
   return (
     <div className="mt-4 flex flex-col gap-3">
       {refuz && <StatusMessage varianta="eroare">{refuz}</StatusMessage>}
-      {isOcupat && refuz !== MESAJ_OCUPAT && (
+      {isOcupat && !isRefuzSlot && (
         <StatusMessage varianta="eroare">{MESAJ_OCUPAT}</StatusMessage>
       )}
       {rezervare.isSuccess && (
