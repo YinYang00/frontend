@@ -16,6 +16,11 @@ vi.mock('./api/facilitatiApi.js', () => ({
   updateFacilitate: vi.fn(),
   deleteFacilitate: vi.fn(),
 }));
+vi.mock('./api/statisticiApi.js', () => ({
+  getOcupare: vi.fn(async () => []),
+  getTopUtilizatori: vi.fn(async () => []),
+  getOcupareCsv: vi.fn(),
+}));
 vi.mock('./api/setariPenalizariApi.js', () => ({
   getSetariPenalizari: vi.fn(async () => ({
     termen_anulare_ore: 24,
@@ -114,5 +119,19 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Bazin olimpic' }),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/admin/facilitati/7');
+  });
+
+  it('duce administratorul din meniu la statistici', async () => {
+    salveazaToken('abc.def.ghi');
+    vi.mocked(getProfil).mockResolvedValue(ADMIN);
+    renderApp('/facilitati');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('link', { name: 'Statistici' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Statistici' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/admin/statistici');
   });
 });
