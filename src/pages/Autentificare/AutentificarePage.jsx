@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
 import { getErrorMessage } from '../../api/httpClient.js';
@@ -34,14 +34,41 @@ const CAMPURI = [
 ];
 
 /**
+ * Mesajele despre confirmarea adresei: dupa inregistrare cere deschiderea
+ * link-ului primit pe e-mail, iar dupa link anunta ca adresa e confirmata.
+ * @param {object} props
+ * @param {string} [props.email] Adresa contului tocmai creat.
+ * @param {boolean} props.confirmat Utilizatorul vine de la link-ul de confirmare.
+ */
+function MesajeConfirmare({ email, confirmat }) {
+  return (
+    <>
+      {confirmat && (
+        <StatusMessage varianta="succes">
+          Adresa de e-mail a fost confirmată. Acum te poți autentifica.
+        </StatusMessage>
+      )}
+      {email && (
+        <StatusMessage varianta="info">
+          Contul a fost creat. Ți-am trimis pe {email} un link de confirmare:
+          deschide-l, apoi autentifică-te.
+        </StatusMessage>
+      )}
+    </>
+  );
+}
+
+/**
  * Pagina de autentificare. Dupa succes intoarce utilizatorul pe pagina de la
  * care a fost trimis aici (`state.dela`), daca are acces la ea, altfel pe
  * pagina principala.
- * E-mailul vine completat dupa inregistrare (`state.email`).
+ * Dupa inregistrare (`state.email`) e-mailul vine completat si pagina cere
+ * confirmarea adresei; link-ul de confirmare trimite aici cu `?confirmat=1`.
  */
 export default function AutentificarePage() {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const [parametri] = useSearchParams();
   const autentificare = useAutentificare();
   const {
     register,
@@ -68,6 +95,10 @@ export default function AutentificarePage() {
   return (
     <section className="mx-auto flex max-w-md flex-col gap-6">
       <h1 className="text-2xl font-semibold text-ink">Autentificare</h1>
+      <MesajeConfirmare
+        email={state?.email}
+        confirmat={parametri.get('confirmat') === '1'}
+      />
       {autentificare.isError && (
         <StatusMessage varianta="eroare">
           {getErrorMessage(autentificare.error)}
