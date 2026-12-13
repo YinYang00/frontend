@@ -1,5 +1,5 @@
 import { formatOra } from '../../utils/oraRomania.js';
-import { STARI_SLOT } from '../../utils/stariSlot.js';
+import { getEtichetaSlot } from '../../utils/stariSlot.js';
 
 /**
  * Textul cu locurile libere ale unui slot.
@@ -19,7 +19,7 @@ function formatLocuri(locuri) {
  * @param {import('react').ReactNode} [props.children] Actiunea pe slot.
  */
 function SlotItem({ slot, showLocuri, children }) {
-  const stare = STARI_SLOT[slot.stare];
+  const stare = getEtichetaSlot(slot);
 
   return (
     <li className="card flex flex-wrap items-center justify-between gap-3 p-4">

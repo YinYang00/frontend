@@ -4,7 +4,7 @@ import {
   formatOra,
   grupeazaPeZile,
 } from '../../utils/oraRomania.js';
-import { STARI_SLOT } from '../../utils/stariSlot.js';
+import { getEtichetaSlot } from '../../utils/stariSlot.js';
 
 import IncarcareSloturi from './IncarcareSloturi.jsx';
 import NavigarePerioada from './NavigarePerioada.jsx';
@@ -15,7 +15,7 @@ import NavigarePerioada from './NavigarePerioada.jsx';
  * @param {object} props.slot
  */
 function SlotScurt({ slot }) {
-  const stare = STARI_SLOT[slot.stare];
+  const stare = getEtichetaSlot(slot);
   return (
     <li className={`flex flex-col rounded-md px-2 py-1 text-xs ${stare.clase}`}>
       <span className="font-semibold tabular-nums">

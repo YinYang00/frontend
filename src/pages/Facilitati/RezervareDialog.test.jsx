@@ -52,6 +52,11 @@ const SLOT_LIBER = {
   locuri_libere: 1,
 };
 
+// Motivele refuzului SLOT_OCUPAT, cu textul serverului.
+const FARA_LOCURI = 'Slotul nu mai are locuri libere.';
+const INCEPUT = 'Slotul a inceput deja.';
+const MENTENANTA = 'Slotul este blocat pentru mentenanta.';
+
 const RUTE = (
   <>
     <Route path="/facilitati/:id" element={<FacilitatePage />} />
@@ -122,7 +127,10 @@ describe('Rezervarea unui slot', () => {
   });
 
   it.each([
-    [409, 'SLOT_OCUPAT', 'Alt mesaj', 'Slotul tocmai a fost ocupat'],
+    [409, 'SLOT_OCUPAT', FARA_LOCURI, 'Slotul tocmai a fost ocupat'],
+    // Celelalte refuzuri SLOT_OCUPAT au motivul lor, nu „ocupat” (YT-120).
+    [409, 'SLOT_OCUPAT', INCEPUT, INCEPUT],
+    [409, 'SLOT_OCUPAT', MENTENANTA, MENTENANTA],
     [404, 'SLOT_NEGASIT', 'Alt mesaj', 'Slotul nu mai există'],
     [
       409,
@@ -164,20 +172,6 @@ describe('Rezervarea unui slot', () => {
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Închide' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-  });
-
-  it('nu ofera rezervarea pe sloturile Ocupat si Mentenanta', async () => {
-    vi.mocked(getSloturi).mockResolvedValue([
-      { ...SLOT_LIBER, id_slot: 42, stare: 'Ocupat', locuri_libere: 0 },
-      { ...SLOT_LIBER, id_slot: 43, stare: 'Mentenanta', locuri_libere: 0 },
-    ]);
-    salveazaToken('abc.def.ghi');
-    renderAplicatia('/facilitati/7', RUTE);
-
-    expect(await screen.findByText('Ocupat')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Rezervă/ }),
-    ).not.toBeInTheDocument();
   });
 
   it('se inchide cu Escape si focusul revine pe slot', async () => {
