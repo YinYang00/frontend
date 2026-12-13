@@ -67,7 +67,7 @@ describe('AppHeader', () => {
     expect(elementeMeniu()).toEqual(['Facilități', 'Rezervările mele']);
   });
 
-  it('Administratorul vede si Administrare', async () => {
+  it('Administratorul vede si Administrare si Statistici', async () => {
     await renderAutentificat({
       ...ANA,
       nume: 'Ion Admin',
@@ -78,6 +78,7 @@ describe('AppHeader', () => {
       'Facilități',
       'Rezervările mele',
       'Administrare',
+      'Statistici',
     ]);
   });
 
